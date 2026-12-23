@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>NoPop Tiny Bakery</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#fff3df;
+ font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+ touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;color:#5b3418}
+#game{position:fixed;inset:0;background:linear-gradient(180deg,#ffe9c9 0%,#fff6e8 45%,#ffd9b8 100%)}
+#game:before{content:"";position:absolute;inset:0;opacity:.35;
+ background:radial-gradient(circle at 15% 20%,#fff 0 34px,transparent 35px),radial-gradient(circle at 85% 14%,#fff 0 26px,transparent 27px),radial-gradient(circle at 78% 72%,#fff 0 40px,transparent 41px)}
+.screen{position:absolute;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;padding:16px;overflow-y:auto}
+.screen.on{display:flex}
+.card{position:relative;background:rgba(255,255,255,.96);border-radius:26px;padding:22px 20px;max-width:430px;width:100%;
+ box-shadow:0 18px 50px rgba(120,60,10,.28),inset 0 1px 0 #fff;text-align:center;margin:auto 0}
+.badge{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(180deg,#ff5d73,#e62e4d);color:#fff;
+ font-weight:900;letter-spacing:.14em;font-size:14px;padding:8px 18px 8px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(230,46,77,.4)}
+.badge svg{width:26px;height:26px}
+h1{margin:12px 0 2px;font-size:42px;line-height:1;color:#7a3b12;letter-spacing:-.02em}
+.tagline{font-weight:900;color:#e62e4d;margin:8px 0 2px}
+.sub{color:#8a6748;font-weight:600;margin:4px 0 14px;line-height:1.4}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;margin:9px 0;font-size:18px;font-weight:900;cursor:pointer;
+ background:linear-gradient(180deg,#ffb03a,#f07f13);color:#fff;box-shadow:0 6px 0 #c65f08,0 10px 20px rgba(240,127,19,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #c65f08}
+.btn.alt{background:linear-gradient(180deg,#ff8fab,#e6537c);box-shadow:0 6px 0 #b93a5e}
+.btn.ghost{background:#fff1de;color:#7a3b12;box-shadow:0 4px 0 #e8c9a3}
+.btn:disabled{opacity:.45;filter:grayscale(.4)}
+.small{font-size:13px;color:#8a6748;font-weight:700}
+.panel{background:#fff7ec;border:2px solid #f3ddba;border-radius:16px;padding:12px;margin:12px 0;text-align:left}
+.panel h3{margin:0 0 6px;font-size:16px}
+.hidden{display:none!important}
+/* corner HUD */
+.hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:6;display:none;gap:8px;align-items:flex-start}
+.hud.on{display:flex}
+#hudL{left:10px;flex-direction:column}
+#hudR{right:10px}
+.pill{background:rgba(90,45,10,.55);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;
+ padding:5px 12px;font-size:14px;font-weight:800;backdrop-filter:blur(3px)}
+.pill small{opacity:.85;font-weight:600}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(90,45,10,.55);
+ color:#fff;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#toast{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 104px);z-index:6;background:rgba(255,190,40,.95);
+ color:#5b3a00;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:900;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%}
+#toast.show{opacity:1}
+/* play layout */
+#play{padding:0;overflow:hidden}
+#bakeZone{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding-top:56px}
+#coinBig{font-size:34px;font-weight:900;color:#7a3b12;text-shadow:0 2px 0 #fff}
+#cpsLine{font-weight:800;color:#a06a3a;margin-bottom:6px}
+#bakeBtn{border:0;background:none;cursor:pointer;padding:0;transition:transform .08s;touch-action:manipulation}
+#bakeBtn:active{transform:scale(.93)}
+#bakeBtn svg{width:min(52vw,220px);height:auto;filter:drop-shadow(0 14px 18px rgba(140,70,10,.35))}
+#tapHint{font-weight:900;color:#c65f08;margin-top:4px}
+.float{position:absolute;font-weight:900;color:#e67e12;font-size:22px;pointer-events:none;animation:rise .9s ease-out forwards;text-shadow:0 2px 0 #fff;z-index:7}
+@keyframes rise{to{transform:translateY(-90px);opacity:0}}
+#shop{position:relative;z-index:5;width:100%;max-width:520px;height:44%;display:flex;flex-direction:column;
+ background:rgba(255,255,255,.94);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(120,60,10,.22);padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tab{flex:1;border:0;border-radius:12px;padding:10px 4px;font-weight:900;font-size:15px;background:#ffe8cd;color:#8a5a28;cursor:pointer}
+.tab.on{background:linear-gradient(180deg,#ffb03a,#f07f13);color:#fff}
+#list{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.row{display:flex;align-items:center;gap:10px;background:#fff8ef;border:2px solid #f3ddba;border-radius:16px;padding:10px;margin:0 0 8px;text-align:left}
+.row .emo{font-size:30px;width:44px;text-align:center;flex:none}
+.row .info{flex:1;min-width:0}
+.row .name{font-weight:900}
+.row .desc{font-size:12.5px;color:#8a6748;font-weight:600;line-height:1.3}
+.buy{border:0;border-radius:12px;padding:10px 12px;font-weight:900;background:linear-gradient(180deg,#7ed957,#38b24a);color:#fff;cursor:pointer;min-width:92px;box-shadow:0 4px 0 #27853a}
+.buy:active{transform:translateY(2px)}
+.buy:disabled{background:#d8c8b4;box-shadow:0 4px 0 #b8a68e;color:#7a6a55}
+.row.done{opacity:.75}.row.locked{opacity:.55}
+.goalStar{font-size:22px;color:#f5a623}
+</style></head>
+<body><div id="game">
+
+<!-- corner HUD -->
+<div class="hud" id="hudL">
+  <div class="pill" id="hudLevel">Bakery Lv 1</div>
+  <div class="pill" id="hudStars">★ 0 <small>goals</small></div>
+</div>
+<div class="hud" id="hudR">
+  <button class="iconbtn" id="muteBtn" aria-label="Sound">♪</button>
+  <button class="iconbtn" id="menuBtn" aria-label="Menu">☰</button>
+</div>
+<div id="toast"></div>
+
+<!-- MENU -->
+<div class="screen on" id="menu"><div class="card">
+  <div class="badge"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="5"/><line x1="9" y1="31" x2="31" y2="9" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>NoPop</div>
+  <div class="small" style="letter-spacing:.18em;margin-top:8px">AD-FREE GAMES AND APPS</div>
+  <h1>🧁 Tiny Bakery</h1>
+  <div class="tagline">No ads. No popups. Just play.</div>
+  <p class="sub">Tap to bake, hire helpers, unlock recipes and grow the cosiest little bakery in town.</p>
+  <div class="panel hidden" id="offlinePanel"><h3>🌙 While you were away</h3>
+    <div id="offlineText" class="small"></div>
+    <button class="btn" id="collectBtn">Collect coins</button></div>
+  <button class="btn" id="playBtn">▶ Bake!</button>
+  <button class="btn alt" id="howBtn">How to play</button>
+  <div class="panel hidden" id="howPanel"><h3>How to play</h3>
+    <div class="small">Tap the cupcake to bake and earn coins. Spend coins on auto bakers (they bake even while you watch), tap upgrades and recipes that multiply everything. Finish goals to earn ★ and level up your bakery. Golden Stars from prestige give a permanent boost. Your bakery keeps baking while you're away — up to 8 hours at half speed, collected here on the menu.</div></div>
+  <div class="panel"><h3>✨ Golden Stars (prestige)</h3>
+    <div class="small" id="prestigeText"></div>
+    <button class="btn ghost" id="prestigeBtn">Prestige…</button>
+    <div class="hidden" id="prestigeConfirm">
+      <div class="small" id="prestigeConfirmText"></div>
+      <button class="btn alt" id="prestigeYes">Yes, start fresh</button>
+      <button class="btn ghost" id="prestigeNo">Keep baking</button>
+    </div></div>
+  <div class="panel"><h3>⚙️ Bakery</h3>
+    <div class="small" id="statsText"></div>
+    <button class="btn ghost" id="resetBtn">Reset everything…</button>
+    <div class="hidden" id="resetConfirm">
+      <div class="small">Really erase your bakery, stars and Golden Stars?</div>
+      <button class="btn alt" id="resetYes">Yes, erase it all</button>
+      <button class="btn ghost" id="resetNo">Keep my bakery</button>
+    </div></div>
+  <div class="small">NoPop by Maximozzilla · v1.0</div>
+</div></div>
+
+<!-- PLAY -->
+<div class="screen" id="play">
+  <div id="bakeZone">
+    <div id="coinBig">🪙 0</div>
+    <div id="cpsLine">0 coins/sec</div>
+    <button id="bakeBtn" aria-label="Bake">
+      <svg viewBox="0 0 200 200">
+        <path d="M45 105 L155 105 L140 185 Q100 196 60 185 Z" fill="#f28bb4"/>
+        <path d="M62 108 L72 182 M84 108 L88 188 M100 108 L100 190 M116 108 L112 188 M138 108 L128 182" stroke="#d95f92" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="62" cy="92" r="30" fill="#fff3f8"/><circle cx="100" cy="72" r="36" fill="#ffe3ee"/><circle cx="138" cy="92" r="30" fill="#fff3f8"/>
+        <circle cx="100" cy="40" r="15" fill="#e62e4d"/><path d="M100 28 Q112 12 126 14" stroke="#38b24a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <circle cx="78" cy="80" r="4" fill="#f5a623"/><circle cx="118" cy="66" r="4" fill="#38b24a"/><circle cx="132" cy="94" r="4" fill="#4aa3e8"/><circle cx="66" cy="100" r="4" fill="#e6537c"/><circle cx="102" cy="96" r="4" fill="#f5a623"/>
+        <circle cx="88" cy="84" r="3.5" fill="#5b3418"/><circle cx="112" cy="84" r="3.5" fill="#5b3418"/>
+        <path d="M90 94 Q100 102 110 94" stroke="#5b3418" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div id="tapHint">Tap to bake! +1</div>
+  </div>
+  <div id="shop">
+    <div class="tabs">
+      <button class="tab on" data-tab="bakers">👩‍🍳 Bakers</button>
+      <button class="tab" data-tab="upgrades">⬆️ Upgrades</button>
+      <button class="tab" data-tab="goals">★ Goals</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+</div>
+
+<script>
+"use strict";
+/* ============ Tiny Bakery core logic (pure, testable) ============ */
+var TB = (function(){
+  var COST_GROWTH = 1.15;
+  var OFFLINE_CAP_SEC = 8*3600, OFFLINE_RATE = 0.5;
+  var PRESTIGE_BASE = 4000000; // run coins for first Golden Star (sqrt curve)
+  var BAKERS = [
+    {id:"helper", emo:"🧑‍🍳", name:"Helper",        base:15,        cps:0.2,   desc:"A cheerful helper with a wooden spoon."},
+    {id:"oven",   emo:"🔥",  name:"Cosy Oven",     base:100,       cps:1,     desc:"Warm, golden, always on."},
+    {id:"stall",  emo:"🧺",  name:"Market Stall",  base:1100,      cps:8,     desc:"Fresh buns at the morning market."},
+    {id:"shop",   emo:"🏪",  name:"Corner Shop",   base:12000,     cps:47,    desc:"The whole street queues up."},
+    {id:"bakery", emo:"🏠",  name:"Bakery House",  base:130000,    cps:260,   desc:"Two floors of flour and joy."},
+    {id:"patiss", emo:"🎂",  name:"Patisserie",    base:1400000,   cps:1400,  desc:"Fancy cakes, fancier queues."},
+    {id:"grand",  emo:"🏰",  name:"Grand Bakery",  base:20000000,  cps:7800,  desc:"A landmark you can smell."},
+    {id:"town",   emo:"🌆",  name:"Bakery Town",   base:330000000, cps:44000, desc:"Every roof is a croissant."}
+  ];
+  var TAP_UPGRADES = [
+    {name:"Wooden Spoon", cost:100}, {name:"Rolling Pin", cost:500},
+    {name:"Magic Whisk", cost:2500}, {name:"Golden Tray", cost:12000},
+    {name:"Rainbow Mixer", cost:60000}, {name:"Starlight Oven Mitt", cost:300000},
+    {name:"Cloud Flour", cost:1500000}, {name:"Sunbeam Spatula", cost:8000000}
+  ]; // each doubles tap value
+  var RECIPES = [
+    {id:"bun",     emo:"🍞", name:"Honey Buns",      cost:600,      mult:1.5, desc:"Everything bakes 1.5× faster."},
+    {id:"croiss",  emo:"🥐", name:"Butter Croissant",cost:5000,     mult:1.5, desc:"Everything bakes 1.5× faster."},
+    {id:"berry",   emo:"🫐", name:"Berry Tart",      cost:40000,    mult:2,   desc:"Everything bakes 2× faster."},
+    {id:"choc",    emo:"🍫", name:"Choco Muffin",    cost:250000,   mult:2,   desc:"Everything bakes 2× faster."},
+    {id:"rainbow", emo:"🌈", name:"Rainbow Cake",    cost:2000000,  mult:2,   desc:"Everything bakes 2× faster."},
+    {id:"moon",    emo:"🌙", name:"Moonlight Pie",   cost:15000000, mult:2.5, desc:"Everything bakes 2.5× faster."},
+    {id:"star",    emo:"⭐", name:"Star Sugar",      cost:120000000,mult:3,   desc:"Everything bakes 3× faster."}
+  ];
+  var GOALS = [
+    {id:"g1",  label:"Bake 100 coins",            type:"lifetime", target:100},
+    {id:"g2",  label:"Tap 50 times",              type:"taps",     target:50},
+    {id:"g3",  label:"Own 5 bakers",              type:"bakers",   target:5},
+    {id:"g4",  label:"Bake 5,000 coins",          type:"lifetime", target:5000},
+    {id:"g5",  label:"Unlock 1 recipe",           type:"recipes",  target:1},
+    {id:"g6",  label:"Own 25 bakers",             type:"bakers",   target:25},
+    {id:"g7",  label:"Bake 100,000 coins",        type:"lifetime", target:100000},
+    {id:"g8",  label:"Tap 500 times",             type:"taps",     target:500},
+    {id:"g9",  label:"Unlock 3 recipes",          type:"recipes",  target:3},
+    {id:"g10", label:"Own 60 bakers",             type:"bakers",   target:60},
+    {id:"g11", label:"Bake 5 million coins",      type:"lifetime", target:5000000},
+    {id:"g12", label:"Own a Patisserie",          type:"tier",     target:5},
+    {id:"g13", label:"Bake 100 million coins",    type:"lifetime", target:100000000},
+    {id:"g14", label:"Unlock 5 recipes",          type:"recipes",  target:5},
+    {id:"g15", label:"Own 120 bakers",            type:"bakers",   target:120},
+    {id:"g16", label:"Bake 2 billion coins",      type:"lifetime", target:2000000000},
+    {id:"g17", label:"Own a Bakery Town",         type:"tier",     target:7},
+    {id:"g18", label:"Bake 50 billion coins",     type:"lifetime", target:50000000000}
+  ];
+  function freshState(){
+    return {coins:0, lifetime:0, runLifetime:0, taps:0, bakers:{}, tapLevel:0,
+            recipes:{}, goals:{}, golden:0, muted:false, lastSeen:0, pendingOffline:0};
+  }
+  function bakerCost(i, owned){ return Math.ceil(BAKERS[i].base * Math.pow(COST_GROWTH, owned||0)); }
+  function recipeMult(s){ var m=1; RECIPES.forEach(function(r){ if(s.recipes[r.id]) m*=r.mult; }); return m; }
+  function prestigeMult(s){ return 1 + 0.1*(s.golden||0); }
+  function totalMult(s){ return recipeMult(s)*prestigeMult(s); }
+  function baseCps(s){ var c=0; BAKERS.forEach(function(b){ c += (s.bakers[b.id]||0)*b.cps; }); return c; }
+  function cps(s){ return baseCps(s)*totalMult(s); }
+  function tapValue(s){ return Math.pow(2, s.tapLevel)*totalMult(s); }
+  function totalBakers(s){ var n=0; BAKERS.forEach(function(b){ n+=s.bakers[b.id]||0; }); return n; }
+  function recipeCount(s){ return RECIPES.filter(function(r){return s.recipes[r.id];}).length; }
+  function earn(s, amt){ s.coins+=amt; s.lifetime+=amt; s.runLifetime+=amt; }
+  function tap(s){ var v=tapValue(s); s.taps++; earn(s,v); return v; }
+  function tick(s, dtSec){ var v=cps(s)*dtSec; if(v>0) earn(s,v); return v; }
+  function buyBaker(s,i){
+    var b=BAKERS[i]; if(!b) return false;
+    var cost=bakerCost(i, s.bakers[b.id]||0);
+    if(s.coins<cost) return false;
+    s.coins-=cost; s.bakers[b.id]=(s.bakers[b.id]||0)+1; return true;
+  }
+  function buyTap(s){
+    var u=TAP_UPGRADES[s.tapLevel]; if(!u||s.coins<u.cost) return false;
+    s.coins-=u.cost; s.tapLevel++; return true;
+  }
+  function buyRecipe(s,id){
+    var r=null; RECIPES.forEach(function(x){ if(x.id===id) r=x; });
+    if(!r||s.recipes[id]||s.coins<r.cost) return false;
+    s.coins-=r.cost; s.recipes[id]=true; return true;
+  }
+  function goalProgress(s,g){
+    if(g.type==="lifetime") return s.lifetime;
+    if(g.type==="taps") return s.taps;
+    if(g.type==="bakers") return totalBakers(s);
+    if(g.type==="recipes") return recipeCount(s);
+    if(g.type==="tier") return (s.bakers[BAKERS[g.target].id]||0)>0?1:0;
+    return 0;
+  }
+  function goalTarget(g){ return g.type==="tier"?1:g.target; }
+  function checkGoals(s){
+    var newly=[];
+    GOALS.forEach(function(g){
+      if(!s.goals[g.id] && goalProgress(s,g)>=goalTarget(g)){ s.goals[g.id]=true; newly.push(g); }
+    });
+    return newly;
+  }
+  function stars(s){ return GOALS.filter(function(g){return s.goals[g.id];}).length; }
+  function level(s){ return 1+Math.floor(stars(s)/3); }
+  function pendingGolden(s){ return Math.floor(Math.sqrt(s.runLifetime/PRESTIGE_BASE)); }
+  function doPrestige(s){
+    var gain=pendingGolden(s); if(gain<1) return 0;
+    var keep={golden:(s.golden||0)+gain, muted:s.muted, lifetime:s.lifetime,
+              taps:s.taps, goals:s.goals, lastSeen:s.lastSeen};
+    var f=freshState();
+    Object.keys(f).forEach(function(k){ s[k]=f[k]; });
+    s.golden=keep.golden; s.muted=keep.muted; s.lifetime=keep.lifetime;
+    s.taps=keep.taps; s.goals=keep.goals; s.lastSeen=keep.lastSeen;
+    return gain;
+  }
+  function offlineEarnings(s, nowMs){
+    if(!s.lastSeen) return 0;
+    var sec=(nowMs-s.lastSeen)/1000; if(sec<60) return 0;
+    return cps(s)*Math.min(sec,OFFLINE_CAP_SEC)*OFFLINE_RATE;
+  }
+  function serialize(s){ return JSON.stringify(s); }
+  function deserialize(json){
+    var s=freshState(); if(!json) return s;
+    try{ var o=JSON.parse(json); if(!o||typeof o!=="object") return s;
+      Object.keys(s).forEach(function(k){ if(o[k]!==undefined) s[k]=o[k]; });
+      if(typeof s.bakers!=="object"||!s.bakers) s.bakers={};
+      if(typeof s.recipes!=="object"||!s.recipes) s.recipes={};
+      if(typeof s.goals!=="object"||!s.goals) s.goals={};
+      ["coins","lifetime","runLifetime","taps","tapLevel","golden","lastSeen","pendingOffline"].forEach(function(k){
+        if(!(s[k]>=0)||!isFinite(s[k])) s[k]=0; });
+      s.tapLevel=Math.min(Math.floor(s.tapLevel),TAP_UPGRADES.length);
+      s.muted=!!s.muted;
+    }catch(e){ return freshState(); }
+    return s;
+  }
+  function fmt(n){
+    if(n<1000) return (Math.floor(n*10)/10).toString().replace(/\.0$/,"");
+    var u=["K","M","B","T","Qa","Qi"], i=-1;
+    while(n>=1000&&i<u.length-1){ n/=1000; i++; }
+    return (n>=100?Math.floor(n):Math.floor(n*10)/10)+u[i];
+  }
+  return {COST_GROWTH:COST_GROWTH,OFFLINE_CAP_SEC:OFFLINE_CAP_SEC,OFFLINE_RATE:OFFLINE_RATE,
+    BAKERS:BAKERS,TAP_UPGRADES:TAP_UPGRADES,RECIPES:RECIPES,GOALS:GOALS,
+    freshState:freshState,bakerCost:bakerCost,recipeMult:recipeMult,prestigeMult:prestigeMult,
+    totalMult:totalMult,baseCps:baseCps,cps:cps,tapValue:tapValue,totalBakers:totalBakers,
+    recipeCount:recipeCount,tap:tap,tick:tick,buyBaker:buyBaker,buyTap:buyTap,buyRecipe:buyRecipe,
+    goalProgress:goalProgress,goalTarget:goalTarget,checkGoals:checkGoals,stars:stars,level:level,
+    pendingGolden:pendingGolden,doPrestige:doPrestige,offlineEarnings:offlineEarnings,
+    serialize:serialize,deserialize:deserialize,fmt:fmt};
+})();
+if(typeof module!=="undefined"&&module.exports) module.exports=TB;
+</script>
+
+<script>
+"use strict";
+if(typeof document!=="undefined")(function(){
+  var KEY="nopop_tiny_bakery_v1";
+  var S=TB.deserialize(localStorage.getItem(KEY));
+  // Offline earnings: computed once on load, collected on the menu only.
+  var off=TB.offlineEarnings(S,Date.now());
+  if(off>=1) S.pendingOffline=(S.pendingOffline||0)+off;
+  S.lastSeen=Date.now();
+  var tab="bakers", playing=false, lastTick=Date.now(), toastTimer=null;
+  function $(id){return document.getElementById(id);}
+  function save(){ S.lastSeen=Date.now(); try{localStorage.setItem(KEY,TB.serialize(S));}catch(e){} }
+  /* sound + haptics */
+  var AC=null;
+  function beep(f,d,type,g){ if(S.muted) return;
+    try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+      var o=AC.createOscillator(),gn=AC.createGain(); o.type=type||"sine"; o.frequency.value=f;
+      gn.gain.setValueAtTime(g||0.08,AC.currentTime);
+      gn.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+(d||0.12));
+      o.connect(gn); gn.connect(AC.destination); o.start(); o.stop(AC.currentTime+(d||0.12));
+    }catch(e){} }
+  function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+  function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2600); }
+  function afterChange(){
+    TB.checkGoals(S).forEach(function(g){ toast("★ Goal done: "+g.label); beep(880,.18,"triangle",.1); buzz(30); });
+    render();
+  }
+  /* rendering */
+  function render(){
+    $("hudLevel").textContent="Bakery Lv "+TB.level(S);
+    $("hudStars").innerHTML="★ "+TB.stars(S)+" <small>goals</small>"+(S.golden?" · ✨"+S.golden:"");
+    $("muteBtn").textContent=S.muted?"✕":"♪";
+    $("coinBig").textContent="🪙 "+TB.fmt(Math.floor(S.coins));
+    $("cpsLine").textContent=TB.fmt(TB.cps(S))+" coins/sec · ×"+TB.fmt(TB.totalMult(S))+" boost";
+    $("tapHint").textContent="Tap to bake! +"+TB.fmt(TB.tapValue(S));
+    renderList(); renderMenu();
+  }
+  function row(emo,name,desc,btnHtml,cls){
+    return '<div class="row '+(cls||"")+'"><div class="emo">'+emo+'</div><div class="info"><div class="name">'+name+
+      '</div><div class="desc">'+desc+'</div></div>'+btnHtml+"</div>";
+  }
+  function renderList(){
+    var keepScroll=$("list").scrollTop;
+    var h="";
+    if(tab==="bakers"){
+      TB.BAKERS.forEach(function(b,i){
+        var owned=S.bakers[b.id]||0, cost=TB.bakerCost(i,owned);
+        var seen=owned>0||S.lifetime>=b.base*0.4||i===0;
+        if(!seen){ h+=row("❓","???","Keep baking to discover this baker.","", "locked"); return; }
+        h+=row(b.emo,b.name+(owned?' ×'+owned:""),
+          b.desc+"<br>"+TB.fmt(b.cps*TB.totalMult(S))+" coins/sec each",
+          '<button class="buy" data-baker="'+i+'" '+(S.coins<cost?"disabled":"")+">🪙 "+TB.fmt(cost)+"</button>");
+      });
+    }else if(tab==="upgrades"){
+      var u=TB.TAP_UPGRADES[S.tapLevel];
+      if(u) h+=row("👆",u.name,"Doubles tap value → +"+TB.fmt(TB.tapValue(S)*2)+" per tap",
+        '<button class="buy" data-tap="1" '+(S.coins<u.cost?"disabled":"")+">🪙 "+TB.fmt(u.cost)+"</button>");
+      else h+=row("👆","Tap master!","Every tap upgrade unlocked. +"+TB.fmt(TB.tapValue(S))+" per tap","","done");
+      TB.RECIPES.forEach(function(r){
+        if(S.recipes[r.id]) h+=row(r.emo,r.name+" ✓",r.desc,"","done");
+        else h+=row(r.emo,r.name,r.desc,
+          '<button class="buy" data-recipe="'+r.id+'" '+(S.coins<r.cost?"disabled":"")+">🪙 "+TB.fmt(r.cost)+"</button>");
+      });
+    }else{
+      TB.GOALS.forEach(function(g){
+        var done=!!S.goals[g.id], p=Math.min(TB.goalProgress(S,g),TB.goalTarget(g));
+        h+=row(done?"★":"☆",g.label,
+          done?"Done — lovely baking!":TB.fmt(p)+" / "+TB.fmt(TB.goalTarget(g)),
+          '<div class="goalStar">'+(done?"★":"")+"</div>",done?"done":"");
+      });
+      h+='<div class="small" style="text-align:center;padding:6px">Every 3 ★ levels up your bakery. You are Lv '+TB.level(S)+".</div>";
+    }
+    $("list").innerHTML=h; $("list").scrollTop=keepScroll;
+    Array.prototype.forEach.call($("list").querySelectorAll(".buy"),function(btn){
+      btn.addEventListener("click",function(){
+        var ok=false;
+        if(btn.dataset.baker!==undefined) ok=TB.buyBaker(S,+btn.dataset.baker);
+        else if(btn.dataset.tap) ok=TB.buyTap(S);
+        else if(btn.dataset.recipe) ok=TB.buyRecipe(S,btn.dataset.recipe);
+        if(ok){ beep(660,.12,"triangle",.09); buzz(15); save(); afterChange(); }
+      });
+    });
+  }
+  function renderMenu(){
+    var pend=TB.pendingGolden(S);
+    $("prestigeText").innerHTML="You have ✨ <b>"+S.golden+" Golden Stars</b> (+"+(S.golden*10)+
+      "% forever). Prestiging now would earn <b>"+pend+"</b> more. Earn your first at 4 million coins baked this run (square-root curve).";
+    $("prestigeBtn").disabled=pend<1;
+    $("prestigeConfirmText").textContent="Start fresh with "+(S.golden+pend)+
+      " Golden Stars (×"+TB.fmt(1+0.1*(S.golden+pend))+" forever)? Coins, bakers, tap upgrades and recipes reset. Goal ★ stay.";
+    $("statsText").innerHTML="Bakery Lv "+TB.level(S)+" · ★ "+TB.stars(S)+"/"+TB.GOALS.length+
+      " goals · 🪙 "+TB.fmt(S.lifetime)+" baked all-time · 👆 "+TB.fmt(S.taps)+" taps · 👩‍🍳 "+TB.totalBakers(S)+" bakers";
+    if(S.pendingOffline>=1){
+      $("offlinePanel").classList.remove("hidden");
+      $("offlineText").textContent="Your bakers earned 🪙 "+TB.fmt(Math.floor(S.pendingOffline))+
+        " while you were away (half speed, up to 8 hours).";
+    }else $("offlinePanel").classList.add("hidden");
+    $("playBtn").textContent=S.lifetime>0?"▶ Continue baking":"▶ Bake!";
+  }
+  function show(id){
+    ["menu","play"].forEach(function(x){ $(x).classList.toggle("on",x===id); });
+    playing=(id==="play");
+    $("hudL").classList.toggle("on",playing);
+    $("hudR").classList.toggle("on",playing);
+    render();
+  }
+  /* events */
+  $("playBtn").addEventListener("click",function(){ beep(523,.12,"triangle"); show("play"); });
+  $("menuBtn").addEventListener("click",function(){ save(); show("menu"); });
+  $("muteBtn").addEventListener("click",function(){ S.muted=!S.muted; save(); render(); });
+  $("howBtn").addEventListener("click",function(){ $("howPanel").classList.toggle("hidden"); });
+  $("collectBtn").addEventListener("click",function(){
+    if(S.pendingOffline>=1){ S.coins+=S.pendingOffline; S.lifetime+=S.pendingOffline; S.runLifetime+=S.pendingOffline; S.pendingOffline=0;
+      beep(784,.15,"triangle",.1); buzz(25); save(); afterChange(); }
+  });
+  $("prestigeBtn").addEventListener("click",function(){ $("prestigeConfirm").classList.remove("hidden"); });
+  $("prestigeNo").addEventListener("click",function(){ $("prestigeConfirm").classList.add("hidden"); });
+  $("prestigeYes").addEventListener("click",function(){
+    var gain=TB.doPrestige(S); $("prestigeConfirm").classList.add("hidden");
+    if(gain>0){ beep(1046,.25,"triangle",.1); buzz(40); }
+    save(); render();
+  });
+  $("resetBtn").addEventListener("click",function(){ $("resetConfirm").classList.remove("hidden"); });
+  $("resetNo").addEventListener("click",function(){ $("resetConfirm").classList.add("hidden"); });
+  $("resetYes").addEventListener("click",function(){
+    var muted=S.muted; S=TB.freshState(); S.muted=muted; S.lastSeen=Date.now();
+    $("resetConfirm").classList.add("hidden"); save(); render();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){
+    t.addEventListener("click",function(){
+      tab=t.dataset.tab;
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.classList.toggle("on",x===t);});
+      renderList();
+    });
+  });
+  $("bakeBtn").addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    var v=TB.tap(S); beep(440+Math.random()*220,.08,"sine",.06); buzz(8);
+    var f=document.createElement("div"); f.className="float"; f.textContent="+"+TB.fmt(v);
+    var zone=$("bakeZone"), r=zone.getBoundingClientRect();
+    f.style.left=((e.clientX||r.left+r.width/2)-r.left-14+ (Math.random()*40-20))+"px";
+    f.style.top=((e.clientY||r.top+r.height/2)-r.top-10)+"px";
+    zone.appendChild(f); setTimeout(function(){ f.remove(); },920);
+    afterChange();
+  });
+  document.addEventListener("keydown",function(e){
+    if(playing&&(e.code==="Space"||e.code==="Enter")){ e.preventDefault(); TB.tap(S); afterChange(); }
+  });
+  /* main loop: 10 ticks/sec, save every 5s */
+  var saveCounter=0;
+  setInterval(function(){
+    var now=Date.now(), dt=Math.min((now-lastTick)/1000,2); lastTick=now;
+    if(TB.cps(S)>0){ TB.tick(S,dt);
+      if(playing){ TB.checkGoals(S).forEach(function(g){ toast("★ Goal done: "+g.label); });
+        $("coinBig").textContent="🪙 "+TB.fmt(Math.floor(S.coins));
+        if(saveCounter%10===0) render(); }
+      else if(saveCounter%10===0) renderMenu(); }
+    if(++saveCounter>=50){ saveCounter=0; save(); }
+  },100);
+  document.addEventListener("visibilitychange",function(){ if(document.hidden) save(); lastTick=Date.now(); });
+  window.addEventListener("beforeunload",save);
+  save(); show("menu");
+})();
+</script>
+</body></html>
