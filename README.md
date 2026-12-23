@@ -1,9 +1,9 @@
 # NoPop Tiny Bakery (Android)
 
-A cosy, family-friendly idle/clicker game for Android: tap the cupcake to
-bake, spend coins on auto bakers, tap upgrades and recipes, finish goals to
-earn ★ and level up your bakery, and prestige for Golden Stars that boost
-everything forever. Works fully offline.
+A lively, family-friendly bakery rush game for Android. Customers queue up
+with orders — tap the recipe ingredients in order, stop the oven needle in
+the perfect zone, and serve before their patience runs out. Works fully
+offline.
 
 ## The NoPop promise
 
@@ -18,51 +18,35 @@ games and apps; every NoPop title keeps this promise.
 
 ## Features
 
-- **Tap to bake**: every tap earns coins, with floating "+N" feedback,
-  haptics and soft synthesized sounds (mute toggle in the corner).
-- **8 auto-baker tiers** — Helper, Cosy Oven, Market Stall, Corner Shop,
-  Bakery House, Patisserie, Grand Bakery and Bakery Town — each baking
-  coins per second, with prices growing 15% per baker owned.
-- **Tap upgrades**: 8 upgrades from Wooden Spoon to Sunbeam Spatula, each
-  doubling your tap value.
-- **7 recipes**: Honey Buns to Star Sugar, each multiplying all baking
-  (taps and auto bakers) by 1.5×–3×.
-- **18 goals, stars and levels**: goals for coins baked, taps, bakers owned
-  and recipes unlocked each earn a ★; every 3 ★ levels up your bakery.
-- **Prestige**: reset coins, bakers, upgrades and recipes to earn Golden
-  Stars worth +10% each, forever. Prestige is confirmed on the menu only —
-  never a popup during play.
-- **Offline earnings**: your bakery keeps baking while you're away at half
-  speed for up to 8 hours, collected from the menu when you return.
-- **Saved on-device**: progress, stars, Golden Stars and mute setting are
-  kept in local storage; a full reset option lives on the menu. Small
-  dimmed corner HUD — no popups in the middle of the screen during play.
+- **Customer queue**: up to 3 customers at once (4 with the extra counter),
+  each with an order and a patience bar. Some ask for an extra ingredient!
+- **Tap-the-recipe baking**: tap big ingredient buttons in the order shown
+  on the recipe chips — wrong taps break your combo.
+- **Oven timing mini-game**: press BAKE, then STOP the needle in the white
+  perfect zone for double tips. Too early is underbaked, too late is burnt.
+- **Combos & rush hour**: perfect bakes build a combo multiplier, and twice
+  a day rush hour doubles tips while customers arrive faster.
+- **15 bakery days**: coin and serving goals, up to ★★★ per day, and new
+  recipes unlocking as you progress — cupcakes and cookies first, cocoa
+  pretzels by day 10.
+- **Upgrades & decor**: better oven, comfy seats, extra counter, tip jar,
+  plus bunting, plants and fairy lights that decorate your shop.
+- **Saved on-device**: coins, stars, unlocks and upgrades are kept in local
+  storage. Progress from v1 carries over. Small dimmed corner HUD — no
+  popups in the middle of the screen during play.
 
-## Build
+## How to play
 
-Requires JDK 17 and Android SDK build-tools 34 + platform 34:
-
-```bash
-export JAVA_HOME=/path/to/jdk-17
-export ANDROID_SDK_ROOT=/path/to/android-sdk
-./build-apk.sh
-```
-
-This produces `build/TinyBakery-v1.0.apk`.
+1. Tap **Open Bakery**, then tap a customer to take their order.
+2. Tap the ingredients in the order shown on the recipe chips.
+3. Press **🔥 BAKE** and **STOP** the needle in the white perfect zone.
+4. Tap **Serve** before the customer's patience bar runs out.
+5. Hit the day goal to earn stars and unlock the next day.
 
 ## Install
 
-[⬇ Download TinyBakery-v1.0.apk](https://github.com/minhasar/tiny-bakery-android/releases/download/v1.0/TinyBakery-v1.0.apk) on your phone and open it. Android may ask
+[⬇ Download TinyBakery-v2.0.apk](https://github.com/minhasar/tiny-bakery-android/releases/download/v2.0/TinyBakery-v2.0.apk) on your phone and open it. Android may ask
 you to allow installs from your browser once. New games and apps are added
 daily at [minhasar.github.io/nopop](https://minhasar.github.io/nopop/).
 
 NoPop by Maximozzilla.
-
-## How to play
-
-1. Tap **Bake!**, then tap the cupcake to earn coins.
-2. Spend coins in **Bakers** on auto bakers, and in **Upgrades** on tap
-   doublers and recipes that multiply everything.
-3. Check **Goals** for your next ★ and bakery level.
-4. When the menu shows Golden Stars waiting, prestige to start fresh with
-   a permanent boost — and collect offline coins from the menu too.

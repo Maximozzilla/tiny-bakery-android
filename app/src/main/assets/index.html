@@ -1,465 +1,459 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>NoPop Tiny Bakery</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#fff3df;
- font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
- touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;color:#5b3418}
-#game{position:fixed;inset:0;background:linear-gradient(180deg,#ffe9c9 0%,#fff6e8 45%,#ffd9b8 100%)}
-#game:before{content:"";position:absolute;inset:0;opacity:.35;
- background:radial-gradient(circle at 15% 20%,#fff 0 34px,transparent 35px),radial-gradient(circle at 85% 14%,#fff 0 26px,transparent 27px),radial-gradient(circle at 78% 72%,#fff 0 40px,transparent 41px)}
-.screen{position:absolute;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;padding:16px;overflow-y:auto}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2b1a12;color:#fff8ee;touch-action:manipulation}
+#app{height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#ffe3c2 0,#ffd2a1 34%,#c97b4a 34.2%,#a85a30 100%)}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
 .screen.on{display:flex}
-.card{position:relative;background:rgba(255,255,255,.96);border-radius:26px;padding:22px 20px;max-width:430px;width:100%;
- box-shadow:0 18px 50px rgba(120,60,10,.28),inset 0 1px 0 #fff;text-align:center;margin:auto 0}
-.badge{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(180deg,#ff5d73,#e62e4d);color:#fff;
- font-weight:900;letter-spacing:.14em;font-size:14px;padding:8px 18px 8px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(230,46,77,.4)}
-.badge svg{width:26px;height:26px}
-h1{margin:12px 0 2px;font-size:42px;line-height:1;color:#7a3b12;letter-spacing:-.02em}
-.tagline{font-weight:900;color:#e62e4d;margin:8px 0 2px}
-.sub{color:#8a6748;font-weight:600;margin:4px 0 14px;line-height:1.4}
-.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;margin:9px 0;font-size:18px;font-weight:900;cursor:pointer;
- background:linear-gradient(180deg,#ffb03a,#f07f13);color:#fff;box-shadow:0 6px 0 #c65f08,0 10px 20px rgba(240,127,19,.35)}
-.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #c65f08}
-.btn.alt{background:linear-gradient(180deg,#ff8fab,#e6537c);box-shadow:0 6px 0 #b93a5e}
-.btn.ghost{background:#fff1de;color:#7a3b12;box-shadow:0 4px 0 #e8c9a3}
-.btn:disabled{opacity:.45;filter:grayscale(.4)}
-.small{font-size:13px;color:#8a6748;font-weight:700}
-.panel{background:#fff7ec;border:2px solid #f3ddba;border-radius:16px;padding:12px;margin:12px 0;text-align:left}
-.panel h3{margin:0 0 6px;font-size:16px}
-.hidden{display:none!important}
-/* corner HUD */
-.hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:6;display:none;gap:8px;align-items:flex-start}
-.hud.on{display:flex}
-#hudL{left:10px;flex-direction:column}
-#hudR{right:10px}
-.pill{background:rgba(90,45,10,.55);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;
- padding:5px 12px;font-size:14px;font-weight:800;backdrop-filter:blur(3px)}
-.pill small{opacity:.85;font-weight:600}
-.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(90,45,10,.55);
- color:#fff;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#toast{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 104px);z-index:6;background:rgba(255,190,40,.95);
- color:#5b3a00;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:900;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%}
-#toast.show{opacity:1}
-/* play layout */
-#play{padding:0;overflow:hidden}
-#bakeZone{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding-top:56px}
-#coinBig{font-size:34px;font-weight:900;color:#7a3b12;text-shadow:0 2px 0 #fff}
-#cpsLine{font-weight:800;color:#a06a3a;margin-bottom:6px}
-#bakeBtn{border:0;background:none;cursor:pointer;padding:0;transition:transform .08s;touch-action:manipulation}
-#bakeBtn:active{transform:scale(.93)}
-#bakeBtn svg{width:min(52vw,220px);height:auto;filter:drop-shadow(0 14px 18px rgba(140,70,10,.35))}
-#tapHint{font-weight:900;color:#c65f08;margin-top:4px}
-.float{position:absolute;font-weight:900;color:#e67e12;font-size:22px;pointer-events:none;animation:rise .9s ease-out forwards;text-shadow:0 2px 0 #fff;z-index:7}
-@keyframes rise{to{transform:translateY(-90px);opacity:0}}
-#shop{position:relative;z-index:5;width:100%;max-width:520px;height:44%;display:flex;flex-direction:column;
- background:rgba(255,255,255,.94);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(120,60,10,.22);padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
-.tabs{display:flex;gap:8px;margin-bottom:8px}
-.tab{flex:1;border:0;border-radius:12px;padding:10px 4px;font-weight:900;font-size:15px;background:#ffe8cd;color:#8a5a28;cursor:pointer}
-.tab.on{background:linear-gradient(180deg,#ffb03a,#f07f13);color:#fff}
-#list{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
-.row{display:flex;align-items:center;gap:10px;background:#fff8ef;border:2px solid #f3ddba;border-radius:16px;padding:10px;margin:0 0 8px;text-align:left}
-.row .emo{font-size:30px;width:44px;text-align:center;flex:none}
-.row .info{flex:1;min-width:0}
-.row .name{font-weight:900}
-.row .desc{font-size:12.5px;color:#8a6748;font-weight:600;line-height:1.3}
-.buy{border:0;border-radius:12px;padding:10px 12px;font-weight:900;background:linear-gradient(180deg,#7ed957,#38b24a);color:#fff;cursor:pointer;min-width:92px;box-shadow:0 4px 0 #27853a}
-.buy:active{transform:translateY(2px)}
-.buy:disabled{background:#d8c8b4;box-shadow:0 4px 0 #b8a68e;color:#7a6a55}
-.row.done{opacity:.75}.row.locked{opacity:.55}
-.goalStar{font-size:22px;color:#f5a623}
-</style></head>
-<body><div id="game">
-
-<!-- corner HUD -->
-<div class="hud" id="hudL">
-  <div class="pill" id="hudLevel">Bakery Lv 1</div>
-  <div class="pill" id="hudStars">★ 0 <small>goals</small></div>
-</div>
-<div class="hud" id="hudR">
-  <button class="iconbtn" id="muteBtn" aria-label="Sound">♪</button>
-  <button class="iconbtn" id="menuBtn" aria-label="Menu">☰</button>
-</div>
-<div id="toast"></div>
-
-<!-- MENU -->
-<div class="screen on" id="menu"><div class="card">
-  <div class="badge"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="5"/><line x1="9" y1="31" x2="31" y2="9" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>NoPop</div>
-  <div class="small" style="letter-spacing:.18em;margin-top:8px">AD-FREE GAMES AND APPS</div>
-  <h1>🧁 Tiny Bakery</h1>
-  <div class="tagline">No ads. No popups. Just play.</div>
-  <p class="sub">Tap to bake, hire helpers, unlock recipes and grow the cosiest little bakery in town.</p>
-  <div class="panel hidden" id="offlinePanel"><h3>🌙 While you were away</h3>
-    <div id="offlineText" class="small"></div>
-    <button class="btn" id="collectBtn">Collect coins</button></div>
-  <button class="btn" id="playBtn">▶ Bake!</button>
-  <button class="btn alt" id="howBtn">How to play</button>
-  <div class="panel hidden" id="howPanel"><h3>How to play</h3>
-    <div class="small">Tap the cupcake to bake and earn coins. Spend coins on auto bakers (they bake even while you watch), tap upgrades and recipes that multiply everything. Finish goals to earn ★ and level up your bakery. Golden Stars from prestige give a permanent boost. Your bakery keeps baking while you're away — up to 8 hours at half speed, collected here on the menu.</div></div>
-  <div class="panel"><h3>✨ Golden Stars (prestige)</h3>
-    <div class="small" id="prestigeText"></div>
-    <button class="btn ghost" id="prestigeBtn">Prestige…</button>
-    <div class="hidden" id="prestigeConfirm">
-      <div class="small" id="prestigeConfirmText"></div>
-      <button class="btn alt" id="prestigeYes">Yes, start fresh</button>
-      <button class="btn ghost" id="prestigeNo">Keep baking</button>
-    </div></div>
-  <div class="panel"><h3>⚙️ Bakery</h3>
-    <div class="small" id="statsText"></div>
-    <button class="btn ghost" id="resetBtn">Reset everything…</button>
-    <div class="hidden" id="resetConfirm">
-      <div class="small">Really erase your bakery, stars and Golden Stars?</div>
-      <button class="btn alt" id="resetYes">Yes, erase it all</button>
-      <button class="btn ghost" id="resetNo">Keep my bakery</button>
-    </div></div>
-  <div class="small">NoPop by Maximozzilla · v1.0</div>
-</div></div>
-
-<!-- PLAY -->
-<div class="screen" id="play">
-  <div id="bakeZone">
-    <div id="coinBig">🪙 0</div>
-    <div id="cpsLine">0 coins/sec</div>
-    <button id="bakeBtn" aria-label="Bake">
-      <svg viewBox="0 0 200 200">
-        <path d="M45 105 L155 105 L140 185 Q100 196 60 185 Z" fill="#f28bb4"/>
-        <path d="M62 108 L72 182 M84 108 L88 188 M100 108 L100 190 M116 108 L112 188 M138 108 L128 182" stroke="#d95f92" stroke-width="6" stroke-linecap="round"/>
-        <circle cx="62" cy="92" r="30" fill="#fff3f8"/><circle cx="100" cy="72" r="36" fill="#ffe3ee"/><circle cx="138" cy="92" r="30" fill="#fff3f8"/>
-        <circle cx="100" cy="40" r="15" fill="#e62e4d"/><path d="M100 28 Q112 12 126 14" stroke="#38b24a" stroke-width="6" fill="none" stroke-linecap="round"/>
-        <circle cx="78" cy="80" r="4" fill="#f5a623"/><circle cx="118" cy="66" r="4" fill="#38b24a"/><circle cx="132" cy="94" r="4" fill="#4aa3e8"/><circle cx="66" cy="100" r="4" fill="#e6537c"/><circle cx="102" cy="96" r="4" fill="#f5a623"/>
-        <circle cx="88" cy="84" r="3.5" fill="#5b3418"/><circle cx="112" cy="84" r="3.5" fill="#5b3418"/>
-        <path d="M90 94 Q100 102 110 94" stroke="#5b3418" stroke-width="4" fill="none" stroke-linecap="round"/>
-      </svg>
-    </button>
-    <div id="tapHint">Tap to bake! +1</div>
+button{font-family:inherit;border:0;cursor:pointer}
+.bigbtn{background:linear-gradient(180deg,#ff9d5c,#f06a2a);color:#fff;font-size:24px;font-weight:800;padding:16px 34px;border-radius:999px;box-shadow:0 6px 0 #b34a18,0 10px 20px rgba(0,0,0,.25);min-height:64px}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b34a18}
+.btn{background:#fff8ee;color:#7a3c14;font-size:17px;font-weight:700;padding:13px 20px;border-radius:999px;box-shadow:0 4px 0 #d9b98f;min-height:52px}
+.btn:active{transform:translateY(3px)}
+.btn:disabled{opacity:.45}
+.badge{display:inline-block;background:#173a4d;color:#fff;border-radius:14px;padding:8px 14px;text-align:center;line-height:1.25}
+.badge b{letter-spacing:1px;font-size:14px}.badge span{display:block;font-size:11px;opacity:.85}
+/* menu */
+#menu{align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;position:relative}
+#menu h1{font-size:46px;margin:0;color:#7a3c14;text-shadow:0 2px 0 #fff3}
+#menu .sub{color:#8a4d20;font-weight:700;margin:-6px 0 2px}
+.shopfront{font-size:74px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.menubtns{display:flex;flex-direction:column;gap:12px;width:min(320px,86vw)}
+.menubtns button{width:100%}
+.stats{color:#7a3c14;font-weight:800;background:#fff8eecc;border-radius:999px;padding:8px 18px}
+.corner{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+.iconbtn{width:52px;height:52px;border-radius:50%;background:#fff8ee;font-size:24px;box-shadow:0 3px 0 #d9b98f}
+/* generic panel screens */
+.panel{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.panel h2{color:#7a3c14;margin:6px 0;font-size:30px}
+.card{background:#fff8ee;color:#5b3413;border-radius:18px;padding:14px 16px;width:min(440px,94vw);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:16px;line-height:1.45}
+.shoprow{display:flex;align-items:center;gap:12px}
+.shoprow .grow{flex:1}.shoprow b{font-size:18px}.shoprow small{display:block;opacity:.75}
+.pips{letter-spacing:2px;color:#f06a2a}
+/* game */
+#game{position:relative}
+#hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;z-index:5;background:rgba(23,38,48,.62);border-radius:14px;padding:7px 12px;font-size:14px;font-weight:800;line-height:1.35;opacity:.88;pointer-events:none}
+#hud .combo{color:#ffd166}
+#pauseBtn{position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:6}
+#rushBanner{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-70px);z-index:5;background:#c62828;color:#fff;font-weight:900;padding:8px 18px;border-radius:999px;transition:transform .35s;white-space:nowrap}
+#rushBanner.show{transform:translateX(-50%) translateY(0)}
+#decor{height:34px;text-align:center;font-size:24px;padding-top:56px;letter-spacing:14px}
+#queue{display:flex;gap:10px;padding:8px 12px 4px;justify-content:center;min-height:138px}
+.cust{flex:1;max-width:150px;background:#fff8ee;color:#5b3413;border-radius:18px;padding:8px 6px 10px;text-align:center;box-shadow:0 5px 14px rgba(0,0,0,.22);border:4px solid transparent;position:relative;animation:slidein .35s ease}
+@keyframes slidein{from{transform:translateY(-26px);opacity:0}to{transform:none;opacity:1}}
+.cust.sel{border-color:#f06a2a}
+.cust.ready{border-color:#2e9e5b;animation:pulse .7s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.045)}}
+.cust .face{font-size:38px;line-height:1.1}
+.cust .want{font-size:30px;line-height:1.15}
+.cust .wname{font-weight:800;font-size:14px}
+.cust .extra{font-size:12px;font-weight:700;color:#c2185b;min-height:15px}
+.patbar{height:9px;background:#e8d5bd;border-radius:99px;overflow:hidden;margin-top:5px}
+.patbar i{display:block;height:100%;background:#2e9e5b;border-radius:99px;transition:width .25s linear}
+.cust.angry .patbar i{background:#c62828}
+.cust.leaving{animation:leave .4s ease forwards}
+@keyframes leave{to{transform:translateX(60px);opacity:0}}
+#bench{flex:1;background:linear-gradient(180deg,#8a4d20,#6e3a15);border-top:6px solid #5b3413;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;min-height:0}
+#recipe{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;min-height:52px}
+.chip{background:#fff8ee;color:#5b3413;border-radius:14px;padding:6px 10px;font-size:24px;font-weight:800;opacity:.45;border:3px solid transparent}
+.chip.next{opacity:1;border-color:#ffd166;animation:pulse .55s ease-in-out infinite alternate}
+.chip.done{opacity:1;background:#c9f0d4}
+#preview{text-align:center;font-size:20px;font-weight:800;min-height:28px}
+#preview .item{font-size:34px;display:inline-block}
+.bounce{animation:bounce .35s ease}
+@keyframes bounce{40%{transform:scale(1.35) rotate(-6deg)}}
+#ings{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.ing{background:#fff8ee;border-radius:18px;padding:9px 2px 7px;font-size:34px;box-shadow:0 4px 0 #d9b98f;min-height:74px;color:#5b3413}
+.ing small{display:block;font-size:12px;font-weight:800}
+.ing:active{transform:translateY(3px);box-shadow:0 1px 0 #d9b98f}
+.ing.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#ovenWrap{display:none;flex-direction:column;gap:8px}
+#ovenWrap.on{display:flex}
+#ovenBar{position:relative;height:44px;border-radius:14px;background:linear-gradient(90deg,#7ec8e3 0,#a8dba8 45%,#ffd166 62%,#ff9d5c 82%,#5b3413 100%);overflow:hidden;border:3px solid #fff8ee}
+#perfectZone{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.55);border-left:3px solid #fff;border-right:3px solid #fff}
+#needle{position:absolute;top:-2px;bottom:-2px;width:7px;background:#173a4d;border-radius:4px;left:0}
+#actionRow{display:flex;gap:10px}
+#actionRow button{flex:1}
+#hint{text-align:center;font-weight:700;font-size:15px;min-height:20px;color:#ffe3c2}
+/* day end / pause overlay */
+.overlay{position:absolute;inset:0;background:rgba(30,16,8,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
+.overlay.on{display:flex}
+.sheet{background:#fff8ee;color:#5b3413;border-radius:24px;padding:22px;width:min(420px,94vw);text-align:center;display:flex;flex-direction:column;gap:12px;max-height:92%;overflow-y:auto}
+.sheet h2{margin:0;font-size:30px}
+.stars{font-size:44px;letter-spacing:8px;color:#f5a623}
+.sheet .row{display:flex;justify-content:space-between;font-size:17px;font-weight:700}
+.coinfly{position:absolute;font-size:26px;z-index:15;pointer-events:none;transition:all .7s ease-in}
+@media (max-height:640px){.cust .face{font-size:30px}.cust .want{font-size:24px}#queue{min-height:118px}.ing{min-height:62px;font-size:28px}}
+</style></head><body>
+<div id="app">
+ <section id="menu" class="screen on">
+  <div class="corner"><button class="iconbtn" id="soundBtn" aria-label="Sound">🔊</button></div>
+  <div class="badge"><b>NoPop</b><span>AD-FREE GAMES AND APPS</span><span>No ads. No popups. Just play.</span></div>
+  <div class="shopfront">🧁🏠🥐</div>
+  <h1>Tiny Bakery</h1>
+  <div class="sub">Serve customers • Bake it perfect • Beat the rush!</div>
+  <div class="stats" id="menuStats"></div>
+  <div class="menubtns">
+   <button class="bigbtn" id="playBtn">▶ Open Bakery</button>
+   <button class="btn" id="daysBtn">📅 Days</button>
+   <button class="btn" id="shopBtn">🛠 Upgrades &amp; Decor</button>
+   <button class="btn" id="howBtn">❓ How to play</button>
   </div>
-  <div id="shop">
-    <div class="tabs">
-      <button class="tab on" data-tab="bakers">👩‍🍳 Bakers</button>
-      <button class="tab" data-tab="upgrades">⬆️ Upgrades</button>
-      <button class="tab" data-tab="goals">★ Goals</button>
-    </div>
-    <div id="list"></div>
-  </div>
-</div>
-</div>
+  <div style="color:#8a4d20;font-weight:700;font-size:13px">by Maximozzilla</div>
+ </section>
 
+ <section id="how" class="screen"><div class="panel">
+  <h2>How to play</h2>
+  <div class="card">1️⃣ <b>Tap a customer</b> to take their order.<br><br>
+  2️⃣ <b>Tap the ingredients</b> in the order shown on the recipe chips.<br><br>
+  3️⃣ Press <b>🔥 BAKE</b>, then <b>STOP</b> the needle in the white <b>perfect zone</b> for double tips!<br><br>
+  4️⃣ Tap <b>Serve</b> (or the customer) before their patience bar runs out.<br><br>
+  ⚡ Perfect bakes build your <b>combo</b>. During <b>RUSH HOUR</b> tips are doubled — but customers arrive faster!<br><br>
+  🎯 Hit the day goal to earn ★ and unlock the next day, new recipes and upgrades.</div>
+  <button class="bigbtn" data-back>Got it!</button>
+ </div></section>
+
+ <section id="days" class="screen"><div class="panel">
+  <h2>📅 Bakery Days</h2><div id="dayList" style="display:flex;flex-direction:column;gap:10px;width:min(440px,94vw)"></div>
+  <button class="btn" data-back>← Back</button>
+ </div></section>
+
+ <section id="shop" class="screen"><div class="panel">
+  <h2>🛠 Upgrades &amp; Decor</h2>
+  <div class="stats" id="shopStats"></div>
+  <div id="shopList" style="display:flex;flex-direction:column;gap:10px;width:min(440px,94vw)"></div>
+  <button class="btn" data-back>← Back</button>
+  <button class="btn" id="resetBtn" style="background:#f3d9d9">🗑 Reset progress</button>
+ </div></section>
+
+ <section id="game" class="screen">
+  <div id="hud"></div>
+  <button class="iconbtn" id="pauseBtn" aria-label="Pause">⏸</button>
+  <div id="rushBanner">⚡ RUSH HOUR — double tips! ⚡</div>
+  <div id="decor"></div>
+  <div id="queue"></div>
+  <div id="bench">
+   <div id="recipe"></div>
+   <div id="preview"></div>
+   <div id="ings"></div>
+   <div id="ovenWrap">
+     <div id="ovenBar"><div id="perfectZone"></div><div id="needle"></div></div>
+     <div style="text-align:center;font-weight:800">Stop in the white zone = PERFECT ⭐</div>
+   </div>
+   <div id="actionRow">
+     <button class="bigbtn" id="bakeBtn" disabled>🔥 BAKE</button>
+     <button class="bigbtn" id="serveBtn" disabled style="background:linear-gradient(180deg,#43c465,#2e9e5b);box-shadow:0 6px 0 #1e6e3e">🍽 Serve</button>
+   </div>
+   <div id="hint"></div>
+  </div>
+  <div class="overlay" id="pauseOv"><div class="sheet">
+    <h2>⏸ Paused</h2>
+    <button class="bigbtn" id="resumeBtn">▶ Keep baking</button>
+    <button class="btn" id="quitBtn">🏠 Close bakery (menu)</button>
+  </div></div>
+  <div class="overlay" id="endOv"><div class="sheet" id="endSheet"></div></div>
+ </section>
+</div>
 <script>
 "use strict";
-/* ============ Tiny Bakery core logic (pure, testable) ============ */
-var TB = (function(){
-  var COST_GROWTH = 1.15;
-  var OFFLINE_CAP_SEC = 8*3600, OFFLINE_RATE = 0.5;
-  var PRESTIGE_BASE = 4000000; // run coins for first Golden Star (sqrt curve)
-  var BAKERS = [
-    {id:"helper", emo:"🧑‍🍳", name:"Helper",        base:15,        cps:0.2,   desc:"A cheerful helper with a wooden spoon."},
-    {id:"oven",   emo:"🔥",  name:"Cosy Oven",     base:100,       cps:1,     desc:"Warm, golden, always on."},
-    {id:"stall",  emo:"🧺",  name:"Market Stall",  base:1100,      cps:8,     desc:"Fresh buns at the morning market."},
-    {id:"shop",   emo:"🏪",  name:"Corner Shop",   base:12000,     cps:47,    desc:"The whole street queues up."},
-    {id:"bakery", emo:"🏠",  name:"Bakery House",  base:130000,    cps:260,   desc:"Two floors of flour and joy."},
-    {id:"patiss", emo:"🎂",  name:"Patisserie",    base:1400000,   cps:1400,  desc:"Fancy cakes, fancier queues."},
-    {id:"grand",  emo:"🏰",  name:"Grand Bakery",  base:20000000,  cps:7800,  desc:"A landmark you can smell."},
-    {id:"town",   emo:"🌆",  name:"Bakery Town",   base:330000000, cps:44000, desc:"Every roof is a croissant."}
-  ];
-  var TAP_UPGRADES = [
-    {name:"Wooden Spoon", cost:100}, {name:"Rolling Pin", cost:500},
-    {name:"Magic Whisk", cost:2500}, {name:"Golden Tray", cost:12000},
-    {name:"Rainbow Mixer", cost:60000}, {name:"Starlight Oven Mitt", cost:300000},
-    {name:"Cloud Flour", cost:1500000}, {name:"Sunbeam Spatula", cost:8000000}
-  ]; // each doubles tap value
-  var RECIPES = [
-    {id:"bun",     emo:"🍞", name:"Honey Buns",      cost:600,      mult:1.5, desc:"Everything bakes 1.5× faster."},
-    {id:"croiss",  emo:"🥐", name:"Butter Croissant",cost:5000,     mult:1.5, desc:"Everything bakes 1.5× faster."},
-    {id:"berry",   emo:"🫐", name:"Berry Tart",      cost:40000,    mult:2,   desc:"Everything bakes 2× faster."},
-    {id:"choc",    emo:"🍫", name:"Choco Muffin",    cost:250000,   mult:2,   desc:"Everything bakes 2× faster."},
-    {id:"rainbow", emo:"🌈", name:"Rainbow Cake",    cost:2000000,  mult:2,   desc:"Everything bakes 2× faster."},
-    {id:"moon",    emo:"🌙", name:"Moonlight Pie",   cost:15000000, mult:2.5, desc:"Everything bakes 2.5× faster."},
-    {id:"star",    emo:"⭐", name:"Star Sugar",      cost:120000000,mult:3,   desc:"Everything bakes 3× faster."}
-  ];
-  var GOALS = [
-    {id:"g1",  label:"Bake 100 coins",            type:"lifetime", target:100},
-    {id:"g2",  label:"Tap 50 times",              type:"taps",     target:50},
-    {id:"g3",  label:"Own 5 bakers",              type:"bakers",   target:5},
-    {id:"g4",  label:"Bake 5,000 coins",          type:"lifetime", target:5000},
-    {id:"g5",  label:"Unlock 1 recipe",           type:"recipes",  target:1},
-    {id:"g6",  label:"Own 25 bakers",             type:"bakers",   target:25},
-    {id:"g7",  label:"Bake 100,000 coins",        type:"lifetime", target:100000},
-    {id:"g8",  label:"Tap 500 times",             type:"taps",     target:500},
-    {id:"g9",  label:"Unlock 3 recipes",          type:"recipes",  target:3},
-    {id:"g10", label:"Own 60 bakers",             type:"bakers",   target:60},
-    {id:"g11", label:"Bake 5 million coins",      type:"lifetime", target:5000000},
-    {id:"g12", label:"Own a Patisserie",          type:"tier",     target:5},
-    {id:"g13", label:"Bake 100 million coins",    type:"lifetime", target:100000000},
-    {id:"g14", label:"Unlock 5 recipes",          type:"recipes",  target:5},
-    {id:"g15", label:"Own 120 bakers",            type:"bakers",   target:120},
-    {id:"g16", label:"Bake 2 billion coins",      type:"lifetime", target:2000000000},
-    {id:"g17", label:"Own a Bakery Town",         type:"tier",     target:7},
-    {id:"g18", label:"Bake 50 billion coins",     type:"lifetime", target:50000000000}
-  ];
-  function freshState(){
-    return {coins:0, lifetime:0, runLifetime:0, taps:0, bakers:{}, tapLevel:0,
-            recipes:{}, goals:{}, golden:0, muted:false, lastSeen:0, pendingOffline:0};
-  }
-  function bakerCost(i, owned){ return Math.ceil(BAKERS[i].base * Math.pow(COST_GROWTH, owned||0)); }
-  function recipeMult(s){ var m=1; RECIPES.forEach(function(r){ if(s.recipes[r.id]) m*=r.mult; }); return m; }
-  function prestigeMult(s){ return 1 + 0.1*(s.golden||0); }
-  function totalMult(s){ return recipeMult(s)*prestigeMult(s); }
-  function baseCps(s){ var c=0; BAKERS.forEach(function(b){ c += (s.bakers[b.id]||0)*b.cps; }); return c; }
-  function cps(s){ return baseCps(s)*totalMult(s); }
-  function tapValue(s){ return Math.pow(2, s.tapLevel)*totalMult(s); }
-  function totalBakers(s){ var n=0; BAKERS.forEach(function(b){ n+=s.bakers[b.id]||0; }); return n; }
-  function recipeCount(s){ return RECIPES.filter(function(r){return s.recipes[r.id];}).length; }
-  function earn(s, amt){ s.coins+=amt; s.lifetime+=amt; s.runLifetime+=amt; }
-  function tap(s){ var v=tapValue(s); s.taps++; earn(s,v); return v; }
-  function tick(s, dtSec){ var v=cps(s)*dtSec; if(v>0) earn(s,v); return v; }
-  function buyBaker(s,i){
-    var b=BAKERS[i]; if(!b) return false;
-    var cost=bakerCost(i, s.bakers[b.id]||0);
-    if(s.coins<cost) return false;
-    s.coins-=cost; s.bakers[b.id]=(s.bakers[b.id]||0)+1; return true;
-  }
-  function buyTap(s){
-    var u=TAP_UPGRADES[s.tapLevel]; if(!u||s.coins<u.cost) return false;
-    s.coins-=u.cost; s.tapLevel++; return true;
-  }
-  function buyRecipe(s,id){
-    var r=null; RECIPES.forEach(function(x){ if(x.id===id) r=x; });
-    if(!r||s.recipes[id]||s.coins<r.cost) return false;
-    s.coins-=r.cost; s.recipes[id]=true; return true;
-  }
-  function goalProgress(s,g){
-    if(g.type==="lifetime") return s.lifetime;
-    if(g.type==="taps") return s.taps;
-    if(g.type==="bakers") return totalBakers(s);
-    if(g.type==="recipes") return recipeCount(s);
-    if(g.type==="tier") return (s.bakers[BAKERS[g.target].id]||0)>0?1:0;
-    return 0;
-  }
-  function goalTarget(g){ return g.type==="tier"?1:g.target; }
-  function checkGoals(s){
-    var newly=[];
-    GOALS.forEach(function(g){
-      if(!s.goals[g.id] && goalProgress(s,g)>=goalTarget(g)){ s.goals[g.id]=true; newly.push(g); }
-    });
-    return newly;
-  }
-  function stars(s){ return GOALS.filter(function(g){return s.goals[g.id];}).length; }
-  function level(s){ return 1+Math.floor(stars(s)/3); }
-  function pendingGolden(s){ return Math.floor(Math.sqrt(s.runLifetime/PRESTIGE_BASE)); }
-  function doPrestige(s){
-    var gain=pendingGolden(s); if(gain<1) return 0;
-    var keep={golden:(s.golden||0)+gain, muted:s.muted, lifetime:s.lifetime,
-              taps:s.taps, goals:s.goals, lastSeen:s.lastSeen};
-    var f=freshState();
-    Object.keys(f).forEach(function(k){ s[k]=f[k]; });
-    s.golden=keep.golden; s.muted=keep.muted; s.lifetime=keep.lifetime;
-    s.taps=keep.taps; s.goals=keep.goals; s.lastSeen=keep.lastSeen;
-    return gain;
-  }
-  function offlineEarnings(s, nowMs){
-    if(!s.lastSeen) return 0;
-    var sec=(nowMs-s.lastSeen)/1000; if(sec<60) return 0;
-    return cps(s)*Math.min(sec,OFFLINE_CAP_SEC)*OFFLINE_RATE;
-  }
-  function serialize(s){ return JSON.stringify(s); }
-  function deserialize(json){
-    var s=freshState(); if(!json) return s;
-    try{ var o=JSON.parse(json); if(!o||typeof o!=="object") return s;
-      Object.keys(s).forEach(function(k){ if(o[k]!==undefined) s[k]=o[k]; });
-      if(typeof s.bakers!=="object"||!s.bakers) s.bakers={};
-      if(typeof s.recipes!=="object"||!s.recipes) s.recipes={};
-      if(typeof s.goals!=="object"||!s.goals) s.goals={};
-      ["coins","lifetime","runLifetime","taps","tapLevel","golden","lastSeen","pendingOffline"].forEach(function(k){
-        if(!(s[k]>=0)||!isFinite(s[k])) s[k]=0; });
-      s.tapLevel=Math.min(Math.floor(s.tapLevel),TAP_UPGRADES.length);
-      s.muted=!!s.muted;
-    }catch(e){ return freshState(); }
-    return s;
-  }
-  function fmt(n){
-    if(n<1000) return (Math.floor(n*10)/10).toString().replace(/\.0$/,"");
-    var u=["K","M","B","T","Qa","Qi"], i=-1;
-    while(n>=1000&&i<u.length-1){ n/=1000; i++; }
-    return (n>=100?Math.floor(n):Math.floor(n*10)/10)+u[i];
-  }
-  return {COST_GROWTH:COST_GROWTH,OFFLINE_CAP_SEC:OFFLINE_CAP_SEC,OFFLINE_RATE:OFFLINE_RATE,
-    BAKERS:BAKERS,TAP_UPGRADES:TAP_UPGRADES,RECIPES:RECIPES,GOALS:GOALS,
-    freshState:freshState,bakerCost:bakerCost,recipeMult:recipeMult,prestigeMult:prestigeMult,
-    totalMult:totalMult,baseCps:baseCps,cps:cps,tapValue:tapValue,totalBakers:totalBakers,
-    recipeCount:recipeCount,tap:tap,tick:tick,buyBaker:buyBaker,buyTap:buyTap,buyRecipe:buyRecipe,
-    goalProgress:goalProgress,goalTarget:goalTarget,checkGoals:checkGoals,stars:stars,level:level,
-    pendingGolden:pendingGolden,doPrestige:doPrestige,offlineEarnings:offlineEarnings,
-    serialize:serialize,deserialize:deserialize,fmt:fmt};
-})();
-if(typeof module!=="undefined"&&module.exports) module.exports=TB;
-</script>
-
-<script>
-"use strict";
-if(typeof document!=="undefined")(function(){
-  var KEY="nopop_tiny_bakery_v1";
-  var S=TB.deserialize(localStorage.getItem(KEY));
-  // Offline earnings: computed once on load, collected on the menu only.
-  var off=TB.offlineEarnings(S,Date.now());
-  if(off>=1) S.pendingOffline=(S.pendingOffline||0)+off;
-  S.lastSeen=Date.now();
-  var tab="bakers", playing=false, lastTick=Date.now(), toastTimer=null;
-  function $(id){return document.getElementById(id);}
-  function save(){ S.lastSeen=Date.now(); try{localStorage.setItem(KEY,TB.serialize(S));}catch(e){} }
-  /* sound + haptics */
-  var AC=null;
-  function beep(f,d,type,g){ if(S.muted) return;
-    try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-      var o=AC.createOscillator(),gn=AC.createGain(); o.type=type||"sine"; o.frequency.value=f;
-      gn.gain.setValueAtTime(g||0.08,AC.currentTime);
-      gn.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+(d||0.12));
-      o.connect(gn); gn.connect(AC.destination); o.start(); o.stop(AC.currentTime+(d||0.12));
-    }catch(e){} }
-  function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
-  function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show");
-    clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2600); }
-  function afterChange(){
-    TB.checkGoals(S).forEach(function(g){ toast("★ Goal done: "+g.label); beep(880,.18,"triangle",.1); buzz(30); });
-    render();
-  }
-  /* rendering */
-  function render(){
-    $("hudLevel").textContent="Bakery Lv "+TB.level(S);
-    $("hudStars").innerHTML="★ "+TB.stars(S)+" <small>goals</small>"+(S.golden?" · ✨"+S.golden:"");
-    $("muteBtn").textContent=S.muted?"✕":"♪";
-    $("coinBig").textContent="🪙 "+TB.fmt(Math.floor(S.coins));
-    $("cpsLine").textContent=TB.fmt(TB.cps(S))+" coins/sec · ×"+TB.fmt(TB.totalMult(S))+" boost";
-    $("tapHint").textContent="Tap to bake! +"+TB.fmt(TB.tapValue(S));
-    renderList(); renderMenu();
-  }
-  function row(emo,name,desc,btnHtml,cls){
-    return '<div class="row '+(cls||"")+'"><div class="emo">'+emo+'</div><div class="info"><div class="name">'+name+
-      '</div><div class="desc">'+desc+'</div></div>'+btnHtml+"</div>";
-  }
-  function renderList(){
-    var keepScroll=$("list").scrollTop;
-    var h="";
-    if(tab==="bakers"){
-      TB.BAKERS.forEach(function(b,i){
-        var owned=S.bakers[b.id]||0, cost=TB.bakerCost(i,owned);
-        var seen=owned>0||S.lifetime>=b.base*0.4||i===0;
-        if(!seen){ h+=row("❓","???","Keep baking to discover this baker.","", "locked"); return; }
-        h+=row(b.emo,b.name+(owned?' ×'+owned:""),
-          b.desc+"<br>"+TB.fmt(b.cps*TB.totalMult(S))+" coins/sec each",
-          '<button class="buy" data-baker="'+i+'" '+(S.coins<cost?"disabled":"")+">🪙 "+TB.fmt(cost)+"</button>");
-      });
-    }else if(tab==="upgrades"){
-      var u=TB.TAP_UPGRADES[S.tapLevel];
-      if(u) h+=row("👆",u.name,"Doubles tap value → +"+TB.fmt(TB.tapValue(S)*2)+" per tap",
-        '<button class="buy" data-tap="1" '+(S.coins<u.cost?"disabled":"")+">🪙 "+TB.fmt(u.cost)+"</button>");
-      else h+=row("👆","Tap master!","Every tap upgrade unlocked. +"+TB.fmt(TB.tapValue(S))+" per tap","","done");
-      TB.RECIPES.forEach(function(r){
-        if(S.recipes[r.id]) h+=row(r.emo,r.name+" ✓",r.desc,"","done");
-        else h+=row(r.emo,r.name,r.desc,
-          '<button class="buy" data-recipe="'+r.id+'" '+(S.coins<r.cost?"disabled":"")+">🪙 "+TB.fmt(r.cost)+"</button>");
-      });
-    }else{
-      TB.GOALS.forEach(function(g){
-        var done=!!S.goals[g.id], p=Math.min(TB.goalProgress(S,g),TB.goalTarget(g));
-        h+=row(done?"★":"☆",g.label,
-          done?"Done — lovely baking!":TB.fmt(p)+" / "+TB.fmt(TB.goalTarget(g)),
-          '<div class="goalStar">'+(done?"★":"")+"</div>",done?"done":"");
-      });
-      h+='<div class="small" style="text-align:center;padding:6px">Every 3 ★ levels up your bakery. You are Lv '+TB.level(S)+".</div>";
-    }
-    $("list").innerHTML=h; $("list").scrollTop=keepScroll;
-    Array.prototype.forEach.call($("list").querySelectorAll(".buy"),function(btn){
-      btn.addEventListener("click",function(){
-        var ok=false;
-        if(btn.dataset.baker!==undefined) ok=TB.buyBaker(S,+btn.dataset.baker);
-        else if(btn.dataset.tap) ok=TB.buyTap(S);
-        else if(btn.dataset.recipe) ok=TB.buyRecipe(S,btn.dataset.recipe);
-        if(ok){ beep(660,.12,"triangle",.09); buzz(15); save(); afterChange(); }
-      });
-    });
-  }
-  function renderMenu(){
-    var pend=TB.pendingGolden(S);
-    $("prestigeText").innerHTML="You have ✨ <b>"+S.golden+" Golden Stars</b> (+"+(S.golden*10)+
-      "% forever). Prestiging now would earn <b>"+pend+"</b> more. Earn your first at 4 million coins baked this run (square-root curve).";
-    $("prestigeBtn").disabled=pend<1;
-    $("prestigeConfirmText").textContent="Start fresh with "+(S.golden+pend)+
-      " Golden Stars (×"+TB.fmt(1+0.1*(S.golden+pend))+" forever)? Coins, bakers, tap upgrades and recipes reset. Goal ★ stay.";
-    $("statsText").innerHTML="Bakery Lv "+TB.level(S)+" · ★ "+TB.stars(S)+"/"+TB.GOALS.length+
-      " goals · 🪙 "+TB.fmt(S.lifetime)+" baked all-time · 👆 "+TB.fmt(S.taps)+" taps · 👩‍🍳 "+TB.totalBakers(S)+" bakers";
-    if(S.pendingOffline>=1){
-      $("offlinePanel").classList.remove("hidden");
-      $("offlineText").textContent="Your bakers earned 🪙 "+TB.fmt(Math.floor(S.pendingOffline))+
-        " while you were away (half speed, up to 8 hours).";
-    }else $("offlinePanel").classList.add("hidden");
-    $("playBtn").textContent=S.lifetime>0?"▶ Continue baking":"▶ Bake!";
-  }
-  function show(id){
-    ["menu","play"].forEach(function(x){ $(x).classList.toggle("on",x===id); });
-    playing=(id==="play");
-    $("hudL").classList.toggle("on",playing);
-    $("hudR").classList.toggle("on",playing);
-    render();
-  }
-  /* events */
-  $("playBtn").addEventListener("click",function(){ beep(523,.12,"triangle"); show("play"); });
-  $("menuBtn").addEventListener("click",function(){ save(); show("menu"); });
-  $("muteBtn").addEventListener("click",function(){ S.muted=!S.muted; save(); render(); });
-  $("howBtn").addEventListener("click",function(){ $("howPanel").classList.toggle("hidden"); });
-  $("collectBtn").addEventListener("click",function(){
-    if(S.pendingOffline>=1){ S.coins+=S.pendingOffline; S.lifetime+=S.pendingOffline; S.runLifetime+=S.pendingOffline; S.pendingOffline=0;
-      beep(784,.15,"triangle",.1); buzz(25); save(); afterChange(); }
-  });
-  $("prestigeBtn").addEventListener("click",function(){ $("prestigeConfirm").classList.remove("hidden"); });
-  $("prestigeNo").addEventListener("click",function(){ $("prestigeConfirm").classList.add("hidden"); });
-  $("prestigeYes").addEventListener("click",function(){
-    var gain=TB.doPrestige(S); $("prestigeConfirm").classList.add("hidden");
-    if(gain>0){ beep(1046,.25,"triangle",.1); buzz(40); }
-    save(); render();
-  });
-  $("resetBtn").addEventListener("click",function(){ $("resetConfirm").classList.remove("hidden"); });
-  $("resetNo").addEventListener("click",function(){ $("resetConfirm").classList.add("hidden"); });
-  $("resetYes").addEventListener("click",function(){
-    var muted=S.muted; S=TB.freshState(); S.muted=muted; S.lastSeen=Date.now();
-    $("resetConfirm").classList.add("hidden"); save(); render();
-  });
-  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){
-    t.addEventListener("click",function(){
-      tab=t.dataset.tab;
-      Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.classList.toggle("on",x===t);});
-      renderList();
-    });
-  });
-  $("bakeBtn").addEventListener("pointerdown",function(e){
-    e.preventDefault();
-    var v=TB.tap(S); beep(440+Math.random()*220,.08,"sine",.06); buzz(8);
-    var f=document.createElement("div"); f.className="float"; f.textContent="+"+TB.fmt(v);
-    var zone=$("bakeZone"), r=zone.getBoundingClientRect();
-    f.style.left=((e.clientX||r.left+r.width/2)-r.left-14+ (Math.random()*40-20))+"px";
-    f.style.top=((e.clientY||r.top+r.height/2)-r.top-10)+"px";
-    zone.appendChild(f); setTimeout(function(){ f.remove(); },920);
-    afterChange();
-  });
-  document.addEventListener("keydown",function(e){
-    if(playing&&(e.code==="Space"||e.code==="Enter")){ e.preventDefault(); TB.tap(S); afterChange(); }
-  });
-  /* main loop: 10 ticks/sec, save every 5s */
-  var saveCounter=0;
-  setInterval(function(){
-    var now=Date.now(), dt=Math.min((now-lastTick)/1000,2); lastTick=now;
-    if(TB.cps(S)>0){ TB.tick(S,dt);
-      if(playing){ TB.checkGoals(S).forEach(function(g){ toast("★ Goal done: "+g.label); });
-        $("coinBig").textContent="🪙 "+TB.fmt(Math.floor(S.coins));
-        if(saveCounter%10===0) render(); }
-      else if(saveCounter%10===0) renderMenu(); }
-    if(++saveCounter>=50){ saveCounter=0; save(); }
-  },100);
-  document.addEventListener("visibilitychange",function(){ if(document.hidden) save(); lastTick=Date.now(); });
-  window.addEventListener("beforeunload",save);
-  save(); show("menu");
-})();
-</script>
-</body></html>
+//PURE-START
+const ITEMS=[
+ {id:"cupcake",icon:"🧁",name:"Cupcake",price:12,day:1,recipe:["flour","egg","sugar","berry"]},
+ {id:"cookie",icon:"🍪",name:"Cookie",price:10,day:1,recipe:["flour","butter","sugar"]},
+ {id:"croissant",icon:"🥐",name:"Croissant",price:14,day:2,recipe:["flour","butter","milk","egg"]},
+ {id:"donut",icon:"🍩",name:"Donut",price:15,day:3,recipe:["flour","sugar","milk","cocoa"]},
+ {id:"bread",icon:"🍞",name:"Honey Bread",price:16,day:4,recipe:["flour","milk","honey","butter"]},
+ {id:"cake",icon:"🍰",name:"Berry Cake",price:22,day:6,recipe:["flour","egg","sugar","berry","milk"]},
+ {id:"pie",icon:"🥧",name:"Honey Pie",price:24,day:8,recipe:["flour","butter","honey","egg","sugar"]},
+ {id:"pretzel",icon:"🥨",name:"Cocoa Pretzel",price:26,day:10,recipe:["flour","cocoa","butter","sugar","egg"]}
+];
+const INGS={flour:["🌾","Flour"],egg:["🥚","Egg"],milk:["🥛","Milk"],sugar:["🍬","Sugar"],butter:["🧈","Butter"],cocoa:["🍫","Cocoa"],berry:["🍓","Berry"],honey:["🍯","Honey"]};
+const FACES=["🧑","👩","👨","👵","👴","🧒","👧","👦","🧕","👱‍♀️","🧔","👩‍🦰"];
+function dayConfig(day){
+ const d=Math.max(1,Math.min(15,day));
+ return {day:d,length:90,goalCoins:160+d*70,goalServe:6+Math.floor(d*0.8),
+  spawnMs:Math.max(4200,9000-d*420),patience:Math.max(26,52-d*1.8),
+  items:ITEMS.filter(i=>i.day<=d),extraChance:Math.min(.45,.08+d*.03),
+  rushAt:[28,62],rushLen:13};
+}
+function qualityFor(pos,center,width){
+ const dist=Math.abs(pos-center);
+ if(pos>=99.5)return{burnt:true,label:"Burnt! 😖",mult:.4};
+ if(dist<=width/2)return{perfect:true,label:"PERFECT! ⭐",mult:1};
+ if(dist<=width/2+13)return{label:"Good 👍",mult:.55};
+ return{label:pos<center?"Underbaked 😐":"Overbaked 😐",mult:.25};
+}
+function comboMult(combo){return 1+Math.min(combo,10)*.1}
+function payout(item,q,patienceFrac,combo,rush,tipBonus){
+ const base=item.price;
+ const tip=Math.round(base*(.25+.75*Math.max(0,Math.min(1,patienceFrac)))*q.mult*(rush?2:1)*(1+tipBonus));
+ const total=Math.round((base+tip)*comboMult(combo));
+ return{base,tip,total};
+}
+function makeOrder(rng,day){
+ const cfg=dayConfig(day);
+ const item=cfg.items[Math.floor(rng()*cfg.items.length)];
+ const recipe=item.recipe.slice();
+ let extra=null;
+ if(rng()<cfg.extraChance){const pool=Object.keys(INGS).filter(k=>!recipe.includes(k));
+  extra=pool[Math.floor(rng()*pool.length)];recipe.push(extra);}
+ return{item,recipe,extra,face:FACES[Math.floor(rng()*FACES.length)]};
+}
+function starsFor(earned,goal,served,goalServe){
+ if(earned>=goal*1.5&&served>=goalServe)return 3;
+ if(earned>=goal)return 2;
+ if(earned>=goal*.6)return 1;
+ return 0;
+}
+function migrateV1(v1){
+ if(!v1||typeof v1!=="object")return null;
+ const coins=Math.min(2000,Math.floor(Number(v1.coins)||0));
+ const stars=Math.min(45,Math.floor(Number(v1.stars)||0));
+ return{coins,stars};
+}
+//PURE-END
+const SAVE_KEY="nopop_tiny_bakery_v2",OLD_KEY="nopop_tiny_bakery_v1";
+const UPGRADES=[
+ {id:"oven",icon:"🔥",name:"Better Oven",desc:"Wider perfect zone",max:3,cost:[120,300,650]},
+ {id:"comfy",icon:"🪑",name:"Comfy Seats",desc:"Customers wait longer",max:3,cost:[100,260,560]},
+ {id:"counter",icon:"🛎",name:"Extra Counter",desc:"Serve 4 customers at once",max:1,cost:[450]},
+ {id:"tips",icon:"🫙",name:"Tip Jar",desc:"+25% tips per level",max:3,cost:[150,350,700]},
+ {id:"bunting",icon:"🎏",name:"Bunting",desc:"Decor: +patience, looks festive",max:1,cost:[80]},
+ {id:"plants",icon:"🪴",name:"Plants",desc:"Decor: +patience, cosy green",max:1,cost:[160]},
+ {id:"lights",icon:"✨",name:"Fairy Lights",desc:"Decor: +patience, sparkly",max:1,cost:[320]}
+];
+let S=load();
+function defaults(){return{coins:0,unlocked:1,dayStars:{},up:{},muted:false,seenHow:false}}
+function load(){
+ try{const raw=localStorage.getItem(SAVE_KEY);if(raw)return Object.assign(defaults(),JSON.parse(raw));}catch(e){}
+ const s=defaults();
+ try{const old=JSON.parse(localStorage.getItem(OLD_KEY)||"null");const m=migrateV1(old);
+  if(m){s.coins=m.coins;s.unlocked=Math.min(15,1+Math.floor(m.stars/3));s.migrated=true;}}catch(e){}
+ return s;
+}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function totalStars(){return Object.values(S.dayStars).reduce((a,b)=>a+b,0)}
+let AC=null;
+function beep(f,d,type){if(S.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+ g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));
+ o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+function jingle(notes){notes.forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle"),i*95))}
+/* menu */
+function refreshMenu(){
+ $("menuStats").textContent="🪙 "+S.coins+" coins • ⭐ "+totalStars()+" • Day "+S.unlocked+" unlocked"+(S.migrated?" • v1 progress carried over 🎉":"");
+ $("playBtn").textContent="▶ Open Bakery — Day "+Math.min(S.unlocked,15);
+ $("soundBtn").textContent=S.muted?"🔇":"🔊";
+}
+$("soundBtn").onclick=()=>{S.muted=!S.muted;save();refreshMenu()};
+$("howBtn").onclick=()=>show("how");
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{refreshMenu();show("menu")});
+$("daysBtn").onclick=()=>{renderDays();show("days")};
+$("shopBtn").onclick=()=>{renderShop();show("shop")};
+$("resetBtn").onclick=()=>{if(confirm("Reset all Tiny Bakery progress?")){S=defaults();save();renderShop();refreshMenu()}};
+function renderDays(){
+ const el=$("dayList");el.innerHTML="";
+ for(let d=1;d<=15;d++){const cfg=dayConfig(d),st=S.dayStars[d]||0,locked=d>S.unlocked;
+  const div=document.createElement("div");div.className="card shoprow";
+  div.innerHTML="<div class='grow'><b>Day "+d+"</b> <span class='pips'>"+"★".repeat(st)+"☆".repeat(3-st)+"</span><small>Goal 🪙"+cfg.goalCoins+" • serve "+cfg.goalServe+" • recipes: "+cfg.items.map(i=>i.icon).join(" ")+"</small></div>";
+  const b=document.createElement("button");b.className="btn";b.textContent=locked?"🔒":"▶ Play";b.disabled=locked;
+  b.onclick=()=>startDay(d);div.appendChild(b);el.appendChild(div);}
+}
+function renderShop(){
+ $("shopStats").textContent="🪙 "+S.coins+" coins";
+ const el=$("shopList");el.innerHTML="";
+ UPGRADES.forEach(u=>{const lvl=S.up[u.id]||0,maxed=lvl>=u.max,cost=maxed?null:u.cost[lvl];
+  const div=document.createElement("div");div.className="card shoprow";
+  div.innerHTML="<div style='font-size:36px'>"+u.icon+"</div><div class='grow'><b>"+u.name+"</b> <span class='pips'>"+"●".repeat(lvl)+"○".repeat(u.max-lvl)+"</span><small>"+u.desc+"</small></div>";
+  const b=document.createElement("button");b.className="btn";
+  b.textContent=maxed?"Owned ✓":"🪙 "+cost;b.disabled=maxed||S.coins<cost;
+  b.onclick=()=>{S.coins-=cost;S.up[u.id]=lvl+1;save();jingle([660,880,1100]);renderShop();refreshMenu()};
+  div.appendChild(b);el.appendChild(div);});
+}
+/* game state */
+let G=null,tickTimer=null,spawnTimer=null,needleAnim=null;
+function maxQueue(){return 3+(S.up.counter?1:0)}
+function patienceBonus(){return 1+(S.up.comfy||0)*.18+(S.up.bunting?.08:0)+(S.up.plants?.08:0)+(S.up.lights?.08:0)}
+function perfectWidth(){return 13+(S.up.oven||0)*4}
+function startDay(day){
+ const cfg=dayConfig(day);
+ G={day,cfg,timeLeft:cfg.length,elapsed:0,customers:[],sel:null,step:0,phase:"build",
+   baked:null,combo:0,bestCombo:0,earned:0,served:0,perfects:0,lost:0,rush:false,paused:false,over:false,nextId:1};
+ show("game");$("endOv").classList.remove("on");$("pauseOv").classList.remove("on");
+ $("decor").textContent=[S.up.bunting?"🎏🎏🎏":"",S.up.plants?"🪴":"",S.up.lights?"✨💡✨":""].join(" ");
+ buildIngs();spawn();spawn();
+ clearInterval(tickTimer);tickTimer=setInterval(tick,250);
+ scheduleSpawn();render();
+ $("hint").textContent=S.seenHow?"Tap a customer, then tap the recipe ingredients!":"👆 Tap a customer, then tap ingredients in order!";
+ S.seenHow=true;save();
+}
+function scheduleSpawn(){clearTimeout(spawnTimer);if(!G||G.over)return;
+ spawnTimer=setTimeout(()=>{if(G&&!G.paused&&!G.over){spawn();render()}scheduleSpawn()},
+  G.cfg.spawnMs*(G.rush?.55:1)*(0.8+Math.random()*.5));}
+function spawn(){
+ if(!G||G.customers.length>=maxQueue())return;
+ const o=makeOrder(Math.random,G.day);
+ G.customers.push({id:G.nextId++,face:o.face,item:o.item,recipe:o.recipe,extra:o.extra,
+  patience:G.cfg.patience*patienceBonus()*(0.9+Math.random()*.25),maxPat:0});
+ const c=G.customers[G.customers.length-1];c.maxPat=c.patience;
+ if(!G.sel)select(c.id,true);
+}
+function select(id,silent){
+ const c=G.customers.find(x=>x.id===id);if(!c)return;
+ if(G.sel!==id){G.sel=id;G.step=0;G.phase="build";G.baked=null}
+ if(!silent)beep(520,.07);
+ render();
+}
+function buildIngs(){
+ const el=$("ings");el.innerHTML="";
+ Object.keys(INGS).forEach(k=>{const b=document.createElement("button");b.className="ing";b.id="ing-"+k;
+  b.innerHTML=INGS[k][0]+"<small>"+INGS[k][1]+"</small>";b.onclick=()=>tapIng(k,b);el.appendChild(b);});
+}
+function cur(){return G.customers.find(c=>c.id===G.sel)}
+function tapIng(k,btn){
+ if(!G||G.paused||G.over||G.phase!=="build")return;
+ const c=cur();if(!c){$("hint").textContent="Tap a customer first! 👆";return}
+ if(c.recipe[G.step]===k){G.step++;beep(500+G.step*90,.09,"triangle");
+  const p=$("preview");p.classList.remove("bounce");void p.offsetWidth;p.classList.add("bounce");
+  if(G.step>=c.recipe.length){$("hint").textContent="Recipe done! Press 🔥 BAKE!";jingle([700,900])}
+  else $("hint").textContent="Nice! Next: "+INGS[c.recipe[G.step]][0]+" "+INGS[c.recipe[G.step]][1];
+ }else{btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake");
+  beep(180,.15,"square");G.combo=0;$("hint").textContent="Oops! Recipe needs "+INGS[c.recipe[G.step]][0]+" next.";}
+ render();
+}
+$("bakeBtn").onclick=()=>{
+ if(G&&G.phase==="baking"){stopBake();return}
+ if(!G||G.phase!=="build")return;const c=cur();if(!c||G.step<c.recipe.length)return;
+ G.phase="baking";G.needle=0;G.center=58+Math.random()*24;
+ $("ovenWrap").classList.add("on");
+ const z=$("perfectZone");z.style.left=(G.center-perfectWidth()/2)+"%";z.style.width=perfectWidth()+"%";
+ $("bakeBtn").textContent="✋ STOP!";
+ $("hint").textContent="Stop the needle in the white zone!";
+ beep(330,.2,"sawtooth");
+ const t0=performance.now(),dur=Math.max(1050,1750-G.day*45);
+ const stepFn=now=>{if(!G||G.phase!=="baking")return;
+   if(G.paused){requestAnimationFrame(stepFn);return}
+   G.needle=Math.min(100,(now-t0)/dur*100);
+   $("needle").style.left="calc("+G.needle+"% - 3px)";
+   if(G.needle>=100){stopBake();return}
+   needleAnim=requestAnimationFrame(stepFn);};
+ needleAnim=requestAnimationFrame(stepFn);render();
+};
+function stopBake(){
+ if(!G||G.phase!=="baking")return;
+ cancelAnimationFrame(needleAnim);
+ const q=qualityFor(G.needle,G.center,perfectWidth());
+ G.baked=q;G.phase="serve";
+ if(q.perfect){G.combo++;G.perfects++;jingle([880,1100,1320])}
+ else{G.combo=0;beep(q.burnt?140:420,.2)}
+ G.bestCombo=Math.max(G.bestCombo,G.combo);
+ $("hint").textContent=q.label+" Now tap 🍽 Serve!";
+ render();
+}
+function serve(){
+ if(!G||G.phase!=="serve")return;const c=cur();if(!c)return;
+ const pay=payout(c.item,G.baked,c.patience/c.maxPat,G.combo,G.rush,(S.up.tips||0)*.25);
+ G.earned+=pay.total;G.served++;
+ jingle([990,1240]);
+ flyCoins(c.id,pay.total);
+ G.customers=G.customers.filter(x=>x.id!==c.id);
+ G.sel=null;G.step=0;G.phase="build";G.baked=null;
+ $("ovenWrap").classList.remove("on");$("bakeBtn").textContent="🔥 BAKE";
+ if(G.customers.length)select(G.customers[0].id,true);else spawn();
+ $("hint").textContent="+"+pay.total+" 🪙 (tip "+pay.tip+")"+(G.combo>1?" Combo x"+G.combo+"! 🔥":"");
+ render();
+}
+$("serveBtn").onclick=serve;
+function flyCoins(id,amt){
+ const el=document.querySelector("[data-cust='"+id+"']");if(!el)return;
+ const r=el.getBoundingClientRect(),d=document.createElement("div");
+ d.className="coinfly";d.textContent="🪙+"+amt;d.style.left=r.left+"px";d.style.top=r.top+"px";
+ document.body.appendChild(d);
+ requestAnimationFrame(()=>{d.style.left="18px";d.style.top="14px";d.style.opacity="0"});
+ setTimeout(()=>d.remove(),750);
+}
+function tick(){
+ if(!G||G.paused||G.over)return;
+ G.elapsed+=.25;G.timeLeft-=.25;
+ const wasRush=G.rush;
+ G.rush=G.cfg.rushAt.some(t=>G.elapsed>=t&&G.elapsed<t+G.cfg.rushLen);
+ if(G.rush&&!wasRush){$("rushBanner").classList.add("show");jingle([660,660,990]);scheduleSpawn()}
+ if(!G.rush&&wasRush)$("rushBanner").classList.remove("show");
+ let changed=false;
+ G.customers.slice().forEach(c=>{c.patience-=.25;
+  if(c.patience<=0){G.lost++;G.combo=0;changed=true;
+   G.customers=G.customers.filter(x=>x.id!==c.id);
+   if(G.sel===c.id){G.sel=null;G.step=0;G.phase="build";G.baked=null;
+    $("ovenWrap").classList.remove("on");$("bakeBtn").textContent="🔥 BAKE";
+    if(G.customers.length)select(G.customers[0].id,true);}
+   $("hint").textContent="A customer left! 😢 Keep the queue moving.";beep(200,.25,"square");}});
+ if(G.timeLeft<=0){endDay();return}
+ render();
+}
+function endDay(){
+ G.over=true;clearInterval(tickTimer);clearTimeout(spawnTimer);cancelAnimationFrame(needleAnim);
+ $("rushBanner").classList.remove("show");
+ const st=starsFor(G.earned,G.cfg.goalCoins,G.served,G.cfg.goalServe);
+ S.coins+=G.earned;
+ if(st>(S.dayStars[G.day]||0))S.dayStars[G.day]=st;
+ if(st>=1&&G.day>=S.unlocked&&S.unlocked<15)S.unlocked=G.day+1;
+ save();jingle(st? [660,880,1100,1320]:[440,380]);
+ const newItem=ITEMS.find(i=>i.day===G.day+1);
+ $("endSheet").innerHTML="<h2>"+(st?"🎉 Day "+G.day+" complete!":"🌙 Day "+G.day+" over")+"</h2>"+
+  "<div class='stars'>"+"★".repeat(st)+"☆".repeat(3-st)+"</div>"+
+  "<div class='row'><span>🪙 Earned</span><span>"+G.earned+" / "+G.cfg.goalCoins+"</span></div>"+
+  "<div class='row'><span>🍽 Served</span><span>"+G.served+" / "+G.cfg.goalServe+"</span></div>"+
+  "<div class='row'><span>⭐ Perfect bakes</span><span>"+G.perfects+"</span></div>"+
+  "<div class='row'><span>🔥 Best combo</span><span>x"+G.bestCombo+"</span></div>"+
+  "<div class='row'><span>😢 Left unhappy</span><span>"+G.lost+"</span></div>"+
+  (st&&newItem?"<div>🆕 New recipe tomorrow: "+newItem.icon+" <b>"+newItem.name+"</b></div>":"")+
+  (st===0?"<div>Earn 🪙"+Math.ceil(G.cfg.goalCoins*.6)+" for your first ★ — try again!</div>":"")+
+  "<button class='bigbtn' id='nextBtn'>"+(st&&G.day<15?"▶ Day "+(G.day+1):"↻ Play again")+"</button>"+
+  "<button class='btn' id='shopBtn2'>🛠 Upgrades (🪙"+S.coins+")</button>"+
+  "<button class='btn' id='menuBtn2'>🏠 Menu</button>";
+ $("endOv").classList.add("on");
+ $("nextBtn").onclick=()=>startDay(st&&G.day<15?G.day+1:G.day);
+ $("shopBtn2").onclick=()=>{renderShop();show("shop")};
+ $("menuBtn2").onclick=()=>{refreshMenu();show("menu")};
+}
+$("pauseBtn").onclick=()=>{if(G){G.paused=true;$("pauseOv").classList.add("on")}};
+$("resumeBtn").onclick=()=>{G.paused=false;$("pauseOv").classList.remove("on")};
+$("quitBtn").onclick=()=>{G.over=true;clearInterval(tickTimer);clearTimeout(spawnTimer);refreshMenu();show("menu")};
+$("playBtn").onclick=()=>startDay(Math.min(S.unlocked,15));
+function render(){
+ if(!G)return;
+ const t=Math.max(0,Math.ceil(G.timeLeft));
+ $("hud").innerHTML="📅 Day "+G.day+" • ⏱ "+t+"s<br>🪙 "+G.earned+"/"+G.cfg.goalCoins+
+  " • 🍽 "+G.served+"/"+G.cfg.goalServe+(G.combo>1?"<br><span class='combo'>🔥 Combo x"+G.combo+"</span>":"")+
+  (G.rush?"<br><span class='combo'>⚡ RUSH x2 tips</span>":"");
+ const q=$("queue");q.innerHTML="";
+ G.customers.forEach(c=>{const d=document.createElement("button");
+  d.className="cust"+(c.id===G.sel?" sel":"")+(c.id===G.sel&&G.phase==="serve"?" ready":"")+(c.patience/c.maxPat<.3?" angry":"");
+  d.dataset.cust=c.id;
+  d.innerHTML="<div class='face'>"+c.face+"</div><div class='want'>"+c.item.icon+"</div>"+
+   "<div class='wname'>"+c.item.name+"</div><div class='extra'>"+(c.extra?"extra "+INGS[c.extra][0]:"")+"</div>"+
+   "<div class='patbar'><i style='width:"+Math.max(0,c.patience/c.maxPat*100)+"%'></i></div>";
+  d.onclick=()=>{if(c.id===G.sel&&G.phase==="serve")serve();else if(G.phase==="build")select(c.id)};
+  q.appendChild(d);});
+ if(!G.customers.length)q.innerHTML="<div style='color:#7a3c14;font-weight:800;padding-top:40px'>Waiting for customers… 🔔</div>";
+ const c=cur(),rec=$("recipe");rec.innerHTML="";
+ if(c)c.recipe.forEach((k,i)=>{const s=document.createElement("span");
+  s.className="chip"+(i<G.step?" done":i===G.step&&G.phase==="build"?" next":"");
+  s.textContent=INGS[k][0];rec.appendChild(s);});
+ $("preview").innerHTML=c?("<span class='item'>"+c.item.icon+"</span> "+c.item.name+
+   (G.phase==="serve"?" — "+G.baked.label:G.phase==="baking"?" — in the oven… 🔥":" — "+G.step+"/"+c.recipe.length+" ingredients")):"";
+ $("ings").style.display=G.phase==="build"?"grid":"none";
+ $("ovenWrap").classList.toggle("on",G.phase==="baking"||G.phase==="serve");
+ $("bakeBtn").disabled=!(c&&(G.phase==="baking"||(G.phase==="build"&&G.step>=c.recipe.length)));
+ $("serveBtn").disabled=G.phase!=="serve";
+}
+document.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+refreshMenu();
+</script></body></html>
