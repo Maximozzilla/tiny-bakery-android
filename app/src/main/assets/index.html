@@ -3,252 +3,223 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>NoPop Tiny Bakery</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2b1a12;color:#fff8ee;touch-action:manipulation}
-#app{height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#ffe3c2 0,#ffd2a1 34%,#c97b4a 34.2%,#a85a30 100%)}
-.screen{display:none;flex:1;flex-direction:column;min-height:0}
-.screen.on{display:flex}
-button{font-family:inherit;border:0;cursor:pointer}
-.bigbtn{background:linear-gradient(180deg,#ff9d5c,#f06a2a);color:#fff;font-size:24px;font-weight:800;padding:16px 34px;border-radius:999px;box-shadow:0 6px 0 #b34a18,0 10px 20px rgba(0,0,0,.25);min-height:64px}
-.bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b34a18}
-.btn{background:#fff8ee;color:#7a3c14;font-size:17px;font-weight:700;padding:13px 20px;border-radius:999px;box-shadow:0 4px 0 #d9b98f;min-height:52px}
-.btn:active{transform:translateY(3px)}
-.btn:disabled{opacity:.45}
-.badge{display:inline-block;background:#173a4d;color:#fff;border-radius:14px;padding:8px 14px;text-align:center;line-height:1.25}
-.badge b{letter-spacing:1px;font-size:14px}.badge span{display:block;font-size:11px;opacity:.85}
-/* menu */
-#menu{align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;position:relative}
-#menu h1{font-size:46px;margin:0;color:#7a3c14;text-shadow:0 2px 0 #fff3}
-#menu .sub{color:#8a4d20;font-weight:700;margin:-6px 0 2px}
-.shopfront{font-size:74px;line-height:1;animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.menubtns{display:flex;flex-direction:column;gap:12px;width:min(320px,86vw)}
-.menubtns button{width:100%}
-.stats{color:#7a3c14;font-weight:800;background:#fff8eecc;border-radius:999px;padding:8px 18px}
-.corner{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
-.iconbtn{width:52px;height:52px;border-radius:50%;background:#fff8ee;font-size:24px;box-shadow:0 3px 0 #d9b98f}
-/* generic panel screens */
-.panel{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;align-items:center}
-.panel h2{color:#7a3c14;margin:6px 0;font-size:30px}
-.card{background:#fff8ee;color:#5b3413;border-radius:18px;padding:14px 16px;width:min(440px,94vw);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:16px;line-height:1.45}
-.shoprow{display:flex;align-items:center;gap:12px}
-.shoprow .grow{flex:1}.shoprow b{font-size:18px}.shoprow small{display:block;opacity:.75}
-.pips{letter-spacing:2px;color:#f06a2a}
-/* game */
-#game{position:relative}
-#hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;z-index:5;background:rgba(23,38,48,.62);border-radius:14px;padding:7px 12px;font-size:14px;font-weight:800;line-height:1.35;opacity:.88;pointer-events:none}
-#hud .combo{color:#ffd166}
-#pauseBtn{position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:6}
-#rushBanner{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-70px);z-index:5;background:#c62828;color:#fff;font-weight:900;padding:8px 18px;border-radius:999px;transition:transform .35s;white-space:nowrap}
-#rushBanner.show{transform:translateX(-50%) translateY(0)}
-#decor{height:34px;text-align:center;font-size:24px;padding-top:56px;letter-spacing:14px}
-#queue{display:flex;gap:10px;padding:8px 12px 4px;justify-content:center;min-height:138px}
-.cust{flex:1;max-width:150px;background:#fff8ee;color:#5b3413;border-radius:18px;padding:8px 6px 10px;text-align:center;box-shadow:0 5px 14px rgba(0,0,0,.22);border:4px solid transparent;position:relative;animation:slidein .35s ease}
-@keyframes slidein{from{transform:translateY(-26px);opacity:0}to{transform:none;opacity:1}}
-.cust.sel{border-color:#f06a2a}
-.cust.ready{border-color:#2e9e5b;animation:pulse .7s ease-in-out infinite alternate}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.045)}}
-.cust .face{font-size:38px;line-height:1.1}
-.cust .want{font-size:30px;line-height:1.15}
-.cust .wname{font-weight:800;font-size:14px}
-.cust .extra{font-size:12px;font-weight:700;color:#c2185b;min-height:15px}
-.patbar{height:9px;background:#e8d5bd;border-radius:99px;overflow:hidden;margin-top:5px}
-.patbar i{display:block;height:100%;background:#2e9e5b;border-radius:99px;transition:width .25s linear}
-.cust.angry .patbar i{background:#c62828}
-.cust.leaving{animation:leave .4s ease forwards}
-@keyframes leave{to{transform:translateX(60px);opacity:0}}
-#bench{flex:1;background:linear-gradient(180deg,#8a4d20,#6e3a15);border-top:6px solid #5b3413;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;min-height:0}
-#recipe{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;min-height:52px}
-.chip{background:#fff8ee;color:#5b3413;border-radius:14px;padding:6px 10px;font-size:24px;font-weight:800;opacity:.45;border:3px solid transparent}
-.chip.next{opacity:1;border-color:#ffd166;animation:pulse .55s ease-in-out infinite alternate}
-.chip.done{opacity:1;background:#c9f0d4}
-#preview{text-align:center;font-size:20px;font-weight:800;min-height:28px}
-#preview .item{font-size:34px;display:inline-block}
-.bounce{animation:bounce .35s ease}
-@keyframes bounce{40%{transform:scale(1.35) rotate(-6deg)}}
-#ings{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.ing{background:#fff8ee;border-radius:18px;padding:9px 2px 7px;font-size:34px;box-shadow:0 4px 0 #d9b98f;min-height:74px;color:#5b3413}
-.ing small{display:block;font-size:12px;font-weight:800}
-.ing:active{transform:translateY(3px);box-shadow:0 1px 0 #d9b98f}
-.ing.shake{animation:shake .3s}
-@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#ovenWrap{display:none;flex-direction:column;gap:8px}
-#ovenWrap.on{display:flex}
-#ovenBar{position:relative;height:44px;border-radius:14px;background:linear-gradient(90deg,#7ec8e3 0,#a8dba8 45%,#ffd166 62%,#ff9d5c 82%,#5b3413 100%);overflow:hidden;border:3px solid #fff8ee}
-#perfectZone{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.55);border-left:3px solid #fff;border-right:3px solid #fff}
-#needle{position:absolute;top:-2px;bottom:-2px;width:7px;background:#173a4d;border-radius:4px;left:0}
-#actionRow{display:flex;gap:10px}
-#actionRow button{flex:1}
-#hint{text-align:center;font-weight:700;font-size:15px;min-height:20px;color:#ffe3c2}
-/* day end / pause overlay */
-.overlay{position:absolute;inset:0;background:rgba(30,16,8,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
-.overlay.on{display:flex}
-.sheet{background:#fff8ee;color:#5b3413;border-radius:24px;padding:22px;width:min(420px,94vw);text-align:center;display:flex;flex-direction:column;gap:12px;max-height:92%;overflow-y:auto}
-.sheet h2{margin:0;font-size:30px}
-.stars{font-size:44px;letter-spacing:8px;color:#f5a623}
-.sheet .row{display:flex;justify-content:space-between;font-size:17px;font-weight:700}
-.coinfly{position:absolute;font-size:26px;z-index:15;pointer-events:none;transition:all .7s ease-in}
-@media (max-height:640px){.cust .face{font-size:30px}.cust .want{font-size:24px}#queue{min-height:118px}.ing{min-height:62px;font-size:28px}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1a12;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:manipulation}
+.screen{display:none;height:100%;position:relative}.screen.on{display:block}
+button{font-family:inherit;cursor:pointer;border:0}
+.badge{display:inline-block;background:#123c3a;color:#ffe9a8;border:2px solid #2dd4bf;border-radius:14px;padding:8px 16px;font-weight:800;letter-spacing:.06em}
+.badge small{display:block;color:#fff;font-size:11px;letter-spacing:.18em;margin-top:2px}
+.big{background:linear-gradient(#ffb347,#ff7b54);color:#fff;font-size:24px;font-weight:900;padding:16px 42px;border-radius:999px;box-shadow:0 6px 0 #b34a2e}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 #b34a2e}
+.ghost{background:rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:700;padding:12px 22px;border-radius:999px;border:2px solid rgba(255,255,255,.35)}
+#menu{background:linear-gradient(#ffe3b3 0 55%,#c98a5a 55% 100%);text-align:center;padding-top:4vh}
+#menu h1{font-size:52px;margin:10px 0 2px;color:#6b3410;text-shadow:0 3px 0 #fff3}
+#menu p{color:#7a4a21;font-weight:700;margin:4px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.panel{background:linear-gradient(#fff7e8,#ffe3b3);color:#5a3413;height:100%;padding:18px 28px;overflow:auto}
+.panel h2{margin:4px 0 10px;font-size:32px}.panel li{font-size:18px;margin:8px 0;font-weight:600}
+.grid{display:flex;flex-wrap:wrap;gap:10px}
+.daybtn{width:86px;height:76px;border-radius:16px;background:#fff;color:#6b3410;font-weight:900;font-size:18px;border:3px solid #e8b06a}
+.daybtn:disabled{opacity:.45}
+.shopitem{background:#fff;border-radius:16px;padding:12px 16px;margin:10px 0;display:flex;align-items:center;gap:14px;font-size:17px;font-weight:700}
+.shopitem button{margin-left:auto;background:#2a9d8f;color:#fff;font-weight:900;padding:12px 18px;border-radius:999px;font-size:16px}
+.shopitem button:disabled{background:#bbb}
+/* game scene */
+#game{background:linear-gradient(#ffe9c4 0 46%,#e0aa72 46% 47%,#c98a5a 47% 100%)}
+#wall{position:absolute;left:0;right:0;top:0;height:46%;background:repeating-linear-gradient(90deg,#ffe9c4 0 90px,#ffe0ae 90px 92px)}
+#awning{position:absolute;top:0;left:18%;right:4%;height:34px;background:repeating-linear-gradient(90deg,#e4572e 0 44px,#fff3e0 44px 88px);border-radius:0 0 18px 18px;opacity:.92}
+#door{position:absolute;left:1.5%;top:12%;width:9%;height:52%;background:linear-gradient(#8a5a33,#6b421f);border:5px solid #5a3413;border-radius:14px 14px 0 0;color:#ffe9a8;text-align:center;font-weight:900;padding-top:8px;font-size:15px}
+#sign{position:absolute;top:40px;left:44%;transform:translateX(-50%);background:#6b3410;color:#ffe9a8;padding:6px 22px;border-radius:999px;font-weight:900;letter-spacing:.08em;font-size:18px;white-space:nowrap}
+#hud{position:absolute;top:8px;left:8px;background:rgba(43,26,18,.62);border-radius:14px;padding:7px 12px;font-weight:800;font-size:16px;opacity:.88;z-index:30;line-height:1.35}
+#hud .bar{width:150px;height:9px;background:#ffffff33;border-radius:99px;overflow:hidden}
+#hud .bar i{display:block;height:100%;background:#ffd166;width:0%}
+#topbtns{position:absolute;top:8px;right:8px;z-index:30;display:flex;gap:8px}
+#topbtns button{width:50px;height:50px;border-radius:50%;background:rgba(43,26,18,.62);color:#fff;font-size:22px}
+#hint{position:absolute;bottom:118px;left:50%;transform:translateX(-50%);background:rgba(43,26,18,.72);padding:7px 18px;border-radius:999px;font-weight:800;font-size:16px;z-index:25;white-space:nowrap;pointer-events:none}
+.table{position:absolute;width:15%;height:21%;z-index:5}
+.table .top{position:absolute;left:8%;right:8%;top:34%;height:34%;background:radial-gradient(ellipse at 50% 40%,#fff7e8,#e8c39a);border:4px solid #a06a3b;border-radius:50%;box-shadow:0 8px 0 #8a5a33}
+.table .cloth{position:absolute;left:26%;right:26%;top:40%;height:20%;background:repeating-linear-gradient(45deg,#e4572e 0 10px,#fff 10px 20px);border-radius:50%;opacity:.85}
+.table .state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;z-index:3}
+.table.dirty .top{filter:grayscale(.5) brightness(.82)}
+.table button{position:absolute;inset:-6% -4%;background:transparent;z-index:4}
+.cust{position:absolute;width:74px;height:104px;margin-left:-37px;margin-top:-88px;z-index:10;transition:none;pointer-events:none}
+.cust .body{position:absolute;left:14px;bottom:8px;width:46px;height:52px;border-radius:22px 22px 14px 14px}
+.cust .head{position:absolute;left:17px;top:22px;width:40px;height:40px;border-radius:50%;background:#ffd9b3;border:3px solid #0002;font-size:24px;text-align:center;line-height:36px}
+.cust .legs{position:absolute;left:20px;bottom:0;width:34px;height:16px}
+.cust .legs i{position:absolute;width:12px;height:16px;background:#445;border-radius:6px;bottom:0}
+.cust .legs i:first-child{left:0}.cust .legs i:last-child{right:0}
+.cust.walk .legs i:first-child{animation:step .32s infinite alternate}
+.cust.walk .legs i:last-child{animation:step .32s infinite alternate-reverse}
+.cust.walk .body{animation:bob .32s infinite alternate}
+@keyframes step{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.cust button{position:absolute;inset:-14px -12px;background:transparent;pointer-events:auto;z-index:6}
+.bubble{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:#fff;color:#5a3413;border-radius:16px;padding:5px 10px;font-size:25px;font-weight:900;white-space:nowrap;box-shadow:0 3px 8px #0004;z-index:12}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.bubble .done{opacity:.28;text-decoration:line-through}
+.hearts{position:absolute;left:50%;bottom:146px;transform:translateX(-50%);font-size:14px;white-space:nowrap;text-shadow:0 1px 2px #0008;z-index:12}
+#chef{position:absolute;width:78px;height:110px;margin-left:-39px;margin-top:-94px;z-index:15;pointer-events:none}
+#chef .body{position:absolute;left:13px;bottom:8px;width:52px;height:56px;border-radius:22px;background:#fff;border:3px solid #e4572e}
+#chef .head{position:absolute;left:18px;top:24px;width:42px;height:42px;border-radius:50%;background:#ffd9b3;font-size:25px;text-align:center;line-height:38px}
+#chef .hat{position:absolute;left:14px;top:2px;font-size:34px}
+#chef .legs{position:absolute;left:22px;bottom:0;width:34px;height:16px}
+#chef .legs i{position:absolute;width:12px;height:16px;background:#334;border-radius:6px;bottom:0}
+#chef .legs i:first-child{left:0}#chef .legs i:last-child{right:0}
+#chef.walk .legs i:first-child{animation:step .26s infinite alternate}
+#chef.walk .legs i:last-child{animation:step .26s infinite alternate-reverse}
+#tray{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);background:rgba(43,26,18,.68);border-radius:999px;padding:6px 16px;font-size:24px;z-index:26;min-width:150px;text-align:center}
+#stations{position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(#8a5a33,#6b421f);border-top:6px solid #a06a3b;display:flex;gap:8px;padding:10px 12px;z-index:20}
+.station{flex:1;background:#fff7e8;border-radius:16px;color:#5a3413;font-weight:900;font-size:15px;position:relative;overflow:hidden;padding:4px}
+.station .ic{font-size:34px;display:block;line-height:1.1}
+.station .prog{position:absolute;left:0;bottom:0;height:9px;background:#2a9d8f;width:0%}
+.station:disabled{opacity:.55}
+.station.ready{outline:4px solid #ffd166}
+#overlay{position:absolute;inset:0;background:rgba(43,26,18,.55);display:none;align-items:center;justify-content:center;z-index:40}
+#overlay.on{display:flex}
+.card{background:#fff7e8;color:#5a3413;border-radius:24px;padding:26px 40px;text-align:center;max-width:88%}
+.card h2{margin:0 0 8px;font-size:36px}.card p{font-size:19px;font-weight:700}
+.stars{font-size:46px;letter-spacing:8px}
+@media(max-height:430px){#menu h1{font-size:38px}.big{font-size:20px;padding:12px 34px}#stations{height:88px}.station .ic{font-size:27px}#hint{bottom:100px}#tray{bottom:96px}}
 </style></head><body>
-<div id="app">
- <section id="menu" class="screen on">
-  <div class="corner"><button class="iconbtn" id="soundBtn" aria-label="Sound">🔊</button></div>
-  <div class="badge"><b>NoPop</b><span>AD-FREE GAMES AND APPS</span><span>No ads. No popups. Just play.</span></div>
-  <div class="shopfront">🧁🏠🥐</div>
-  <h1>Tiny Bakery</h1>
-  <div class="sub">Serve customers • Bake it perfect • Beat the rush!</div>
-  <div class="stats" id="menuStats"></div>
-  <div class="menubtns">
-   <button class="bigbtn" id="playBtn">▶ Open Bakery</button>
-   <button class="btn" id="daysBtn">📅 Days</button>
-   <button class="btn" id="shopBtn">🛠 Upgrades &amp; Decor</button>
-   <button class="btn" id="howBtn">❓ How to play</button>
-  </div>
-  <div style="color:#8a4d20;font-weight:700;font-size:13px">by Maximozzilla</div>
- </section>
 
- <section id="how" class="screen"><div class="panel">
-  <h2>How to play</h2>
-  <div class="card">1️⃣ <b>Tap a customer</b> to take their order.<br><br>
-  2️⃣ <b>Tap the ingredients</b> in the order shown on the recipe chips.<br><br>
-  3️⃣ Press <b>🔥 BAKE</b>, then <b>STOP</b> the needle in the white <b>perfect zone</b> for double tips!<br><br>
-  4️⃣ Tap <b>Serve</b> (or the customer) before their patience bar runs out.<br><br>
-  ⚡ Perfect bakes build your <b>combo</b>. During <b>RUSH HOUR</b> tips are doubled — but customers arrive faster!<br><br>
-  🎯 Hit the day goal to earn ★ and unlock the next day, new recipes and upgrades.</div>
-  <button class="bigbtn" data-back>Got it!</button>
- </div></section>
-
- <section id="days" class="screen"><div class="panel">
-  <h2>📅 Bakery Days</h2><div id="dayList" style="display:flex;flex-direction:column;gap:10px;width:min(440px,94vw)"></div>
-  <button class="btn" data-back>← Back</button>
- </div></section>
-
- <section id="shop" class="screen"><div class="panel">
-  <h2>🛠 Upgrades &amp; Decor</h2>
-  <div class="stats" id="shopStats"></div>
-  <div id="shopList" style="display:flex;flex-direction:column;gap:10px;width:min(440px,94vw)"></div>
-  <button class="btn" data-back>← Back</button>
-  <button class="btn" id="resetBtn" style="background:#f3d9d9">🗑 Reset progress</button>
- </div></section>
-
- <section id="game" class="screen">
-  <div id="hud"></div>
-  <button class="iconbtn" id="pauseBtn" aria-label="Pause">⏸</button>
-  <div id="rushBanner">⚡ RUSH HOUR — double tips! ⚡</div>
-  <div id="decor"></div>
-  <div id="queue"></div>
-  <div id="bench">
-   <div id="recipe"></div>
-   <div id="preview"></div>
-   <div id="ings"></div>
-   <div id="ovenWrap">
-     <div id="ovenBar"><div id="perfectZone"></div><div id="needle"></div></div>
-     <div style="text-align:center;font-weight:800">Stop in the white zone = PERFECT ⭐</div>
-   </div>
-   <div id="actionRow">
-     <button class="bigbtn" id="bakeBtn" disabled>🔥 BAKE</button>
-     <button class="bigbtn" id="serveBtn" disabled style="background:linear-gradient(180deg,#43c465,#2e9e5b);box-shadow:0 6px 0 #1e6e3e">🍽 Serve</button>
-   </div>
-   <div id="hint"></div>
-  </div>
-  <div class="overlay" id="pauseOv"><div class="sheet">
-    <h2>⏸ Paused</h2>
-    <button class="bigbtn" id="resumeBtn">▶ Keep baking</button>
-    <button class="btn" id="quitBtn">🏠 Close bakery (menu)</button>
-  </div></div>
-  <div class="overlay" id="endOv"><div class="sheet" id="endSheet"></div></div>
- </section>
+<div class="screen on" id="menu">
+ <div class="badge">NoPop<small>AD-FREE GAMES AND APPS</small></div>
+ <h1>🧁 Tiny Bakery</h1>
+ <p>No ads. No popups. Just play.</p>
+ <p id="menuStats"></p>
+ <div class="row"><button class="big" id="playBtn">▶ Open Bakery</button></div>
+ <div class="row">
+  <button class="ghost" id="daysBtn">📅 Days</button>
+  <button class="ghost" id="shopBtn">🛠 Upgrades</button>
+  <button class="ghost" id="howBtn">❓ How to play</button>
+  <button class="ghost" id="soundBtn">🔊</button>
+ </div>
+ <p style="font-size:13px">by Maximozzilla • turn your phone sideways 📱↔️</p>
 </div>
+
+<div class="screen" id="how"><div class="panel">
+ <h2>How to play 🧁</h2>
+ <ol>
+  <li>Customers walk in and queue at the door. <b>Tap a customer</b> to seat them at a free table.</li>
+  <li>When a <b>❗</b> bubble appears, <b>tap them</b> to take their order.</li>
+  <li><b>Tap the stations</b> at the bottom to bake / pour what they asked for. Your tray holds 3 items.</li>
+  <li><b>Tap the customer</b> again to serve. Fast service = bigger tips and combos!</li>
+  <li>After eating they leave coins — <b>tap the coins</b> to collect, then <b>tap the messy table</b> to clear it.</li>
+  <li>Watch the ❤️ hearts — if patience runs out, they walk out!</li>
+ </ol>
+ <button class="big" data-back>Got it!</button>
+</div></div>
+
+<div class="screen" id="days"><div class="panel">
+ <h2>📅 Bakery days</h2><div class="grid" id="dayGrid"></div>
+ <div class="row" style="justify-content:flex-start"><button class="ghost" style="color:#5a3413;border-color:#a06a3b" data-back>← Back</button></div>
+</div></div>
+
+<div class="screen" id="shop"><div class="panel">
+ <h2>🛠 Upgrades</h2><p id="shopCoins" style="font-weight:900;font-size:19px"></p>
+ <div id="shopList"></div>
+ <div class="row" style="justify-content:flex-start"><button class="ghost" style="color:#5a3413;border-color:#a06a3b" data-back>← Back</button>
+ <button class="ghost" style="color:#b00;border-color:#b00" id="resetBtn">Reset progress</button></div>
+</div></div>
+
+<div class="screen" id="game">
+ <div id="wall"></div><div id="awning"></div>
+ <div id="door">🚪<br>OPEN</div><div id="sign">🧁 TINY BAKERY</div>
+ <div id="scene"></div>
+ <div id="hud"></div>
+ <div id="topbtns"><button id="pauseBtn">⏸</button><button id="muteBtn">🔊</button></div>
+ <div id="hint"></div><div id="tray">🍽 tray empty</div>
+ <div id="stations"></div>
+ <div id="overlay"><div class="card" id="overlayCard"></div></div>
+</div>
+
 <script>
 "use strict";
 //PURE-START
-const ITEMS=[
- {id:"cupcake",icon:"🧁",name:"Cupcake",price:12,day:1,recipe:["flour","egg","sugar","berry"]},
- {id:"cookie",icon:"🍪",name:"Cookie",price:10,day:1,recipe:["flour","butter","sugar"]},
- {id:"croissant",icon:"🥐",name:"Croissant",price:14,day:2,recipe:["flour","butter","milk","egg"]},
- {id:"donut",icon:"🍩",name:"Donut",price:15,day:3,recipe:["flour","sugar","milk","cocoa"]},
- {id:"bread",icon:"🍞",name:"Honey Bread",price:16,day:4,recipe:["flour","milk","honey","butter"]},
- {id:"cake",icon:"🍰",name:"Berry Cake",price:22,day:6,recipe:["flour","egg","sugar","berry","milk"]},
- {id:"pie",icon:"🥧",name:"Honey Pie",price:24,day:8,recipe:["flour","butter","honey","egg","sugar"]},
- {id:"pretzel",icon:"🥨",name:"Cocoa Pretzel",price:26,day:10,recipe:["flour","cocoa","butter","sugar","egg"]}
-];
-const INGS={flour:["🌾","Flour"],egg:["🥚","Egg"],milk:["🥛","Milk"],sugar:["🍬","Sugar"],butter:["🧈","Butter"],cocoa:["🍫","Cocoa"],berry:["🍓","Berry"],honey:["🍯","Honey"]};
-const FACES=["🧑","👩","👨","👵","👴","🧒","👧","👦","🧕","👱‍♀️","🧔","👩‍🦰"];
-function dayConfig(day){
- const d=Math.max(1,Math.min(15,day));
- return {day:d,length:90,goalCoins:160+d*70,goalServe:6+Math.floor(d*0.8),
-  spawnMs:Math.max(4200,9000-d*420),patience:Math.max(26,52-d*1.8),
-  items:ITEMS.filter(i=>i.day<=d),extraChance:Math.min(.45,.08+d*.03),
-  rushAt:[28,62],rushLen:13};
+const ITEMS={
+ cupcake:{icon:"🧁",name:"Cupcake",station:"oven",price:14,cook:3.2,day:1},
+ cookie:{icon:"🍪",name:"Cookie",station:"oven",price:10,cook:2.4,day:1},
+ coffee:{icon:"☕",name:"Coffee",station:"drinks",price:9,cook:1.6,day:1},
+ donut:{icon:"🍩",name:"Donut",station:"counter",price:11,cook:1.2,day:2},
+ croissant:{icon:"🥐",name:"Croissant",station:"oven",price:15,cook:3.8,day:3},
+ juice:{icon:"🧃",name:"Juice",station:"drinks",price:9,cook:1.4,day:4},
+ cake:{icon:"🍰",name:"Cake slice",station:"counter",price:18,cook:1.8,day:5},
+ pretzel:{icon:"🥨",name:"Pretzel",station:"oven",price:13,cook:3.0,day:7},
+ sundae:{icon:"🍨",name:"Sundae",station:"counter",price:20,cook:2.2,day:9},
+ pie:{icon:"🥧",name:"Pie slice",station:"oven",price:22,cook:4.4,day:11}
+};
+const STATIONS={oven:{icon:"🔥",name:"Oven"},drinks:{icon:"🥤",name:"Drinks"},counter:{icon:"🍰",name:"Counter"}};
+function dayConfig(d){
+ d=Math.max(1,Math.min(15,d));
+ return{day:d,seconds:95+d*3,goal:90+d*55,serveGoal:5+Math.floor(d*0.9),
+  spawnEvery:Math.max(4.2,10.5-d*0.45),patience:Math.max(34,58-d*1.6),
+  maxOrder:d<2?1:d<5?2:3,items:Object.keys(ITEMS).filter(k=>ITEMS[k].day<=d)};
 }
-function qualityFor(pos,center,width){
- const dist=Math.abs(pos-center);
- if(pos>=99.5)return{burnt:true,label:"Burnt! 😖",mult:.4};
- if(dist<=width/2)return{perfect:true,label:"PERFECT! ⭐",mult:1};
- if(dist<=width/2+13)return{label:"Good 👍",mult:.55};
- return{label:pos<center?"Underbaked 😐":"Overbaked 😐",mult:.25};
+function makeOrder(cfg,rng){
+ const n=1+Math.floor(rng()*cfg.maxOrder),out=[];
+ for(let i=0;i<n;i++)out.push(cfg.items[Math.floor(rng()*cfg.items.length)]);
+ return out;
 }
-function comboMult(combo){return 1+Math.min(combo,10)*.1}
-function payout(item,q,patienceFrac,combo,rush,tipBonus){
- const base=item.price;
- const tip=Math.round(base*(.25+.75*Math.max(0,Math.min(1,patienceFrac)))*q.mult*(rush?2:1)*(1+tipBonus));
- const total=Math.round((base+tip)*comboMult(combo));
- return{base,tip,total};
+function payout(order,heartsFrac,combo,tipLevel){
+ const base=order.reduce((s,k)=>s+ITEMS[k].price,0);
+ const tip=Math.round(base*(0.1+0.5*Math.max(0,Math.min(1,heartsFrac)))*(1+0.25*(tipLevel||0)));
+ const comboBonus=Math.min(30,Math.max(0,combo-1)*3);
+ return{base,tip,comboBonus,total:base+tip+comboBonus};
 }
-function makeOrder(rng,day){
- const cfg=dayConfig(day);
- const item=cfg.items[Math.floor(rng()*cfg.items.length)];
- const recipe=item.recipe.slice();
- let extra=null;
- if(rng()<cfg.extraChance){const pool=Object.keys(INGS).filter(k=>!recipe.includes(k));
-  extra=pool[Math.floor(rng()*pool.length)];recipe.push(extra);}
- return{item,recipe,extra,face:FACES[Math.floor(rng()*FACES.length)]};
-}
-function starsFor(earned,goal,served,goalServe){
- if(earned>=goal*1.5&&served>=goalServe)return 3;
+function starsFor(earned,goal,served,serveGoal){
+ if(earned>=goal*1.45&&served>=serveGoal)return 3;
  if(earned>=goal)return 2;
- if(earned>=goal*.6)return 1;
+ if(earned>=goal*0.6)return 1;
  return 0;
 }
-function migrateV1(v1){
- if(!v1||typeof v1!=="object")return null;
- const coins=Math.min(2000,Math.floor(Number(v1.coins)||0));
- const stars=Math.min(45,Math.floor(Number(v1.stars)||0));
- return{coins,stars};
+function trayCanServe(tray,order){
+ const t=tray.slice();
+ for(const k of order){const i=t.indexOf(k);if(i<0)return false;t.splice(i,1);}
+ return true;
+}
+function migrateSave(old){
+ if(!old||typeof old!=="object")return null;
+ return{coins:Math.max(0,Math.floor(Number(old.coins)||0)),
+  unlocked:Math.max(1,Math.min(15,Math.floor(Number(old.unlocked)||1))),
+  dayStars:(old.dayStars&&typeof old.dayStars==="object")?old.dayStars:{},
+  up:(old.up&&typeof old.up==="object")?old.up:{},muted:!!old.muted,seenHow:!!old.seenHow};
 }
 //PURE-END
-const SAVE_KEY="nopop_tiny_bakery_v2",OLD_KEY="nopop_tiny_bakery_v1";
+
+const SAVE_KEY="nopop_tiny_bakery_v3";
 const UPGRADES=[
- {id:"oven",icon:"🔥",name:"Better Oven",desc:"Wider perfect zone",max:3,cost:[120,300,650]},
+ {id:"shoes",icon:"👟",name:"Fast Shoes",desc:"You dash around quicker",max:3,cost:[100,260,560]},
+ {id:"oven",icon:"🔥",name:"Better Oven",desc:"Stations finish faster",max:3,cost:[120,300,650]},
  {id:"comfy",icon:"🪑",name:"Comfy Seats",desc:"Customers wait longer",max:3,cost:[100,260,560]},
- {id:"counter",icon:"🛎",name:"Extra Counter",desc:"Serve 4 customers at once",max:1,cost:[450]},
+ {id:"table",icon:"🪑",name:"Extra Table",desc:"Seat one more party",max:1,cost:[500]},
  {id:"tips",icon:"🫙",name:"Tip Jar",desc:"+25% tips per level",max:3,cost:[150,350,700]},
- {id:"bunting",icon:"🎏",name:"Bunting",desc:"Decor: +patience, looks festive",max:1,cost:[80]},
- {id:"plants",icon:"🪴",name:"Plants",desc:"Decor: +patience, cosy green",max:1,cost:[160]},
- {id:"lights",icon:"✨",name:"Fairy Lights",desc:"Decor: +patience, sparkly",max:1,cost:[320]}
+ {id:"tray",icon:"🍽",name:"Big Tray",desc:"Carry 4 items instead of 3",max:1,cost:[400]}
 ];
-let S=load();
 function defaults(){return{coins:0,unlocked:1,dayStars:{},up:{},muted:false,seenHow:false}}
 function load(){
- try{const raw=localStorage.getItem(SAVE_KEY);if(raw)return Object.assign(defaults(),JSON.parse(raw));}catch(e){}
- const s=defaults();
- try{const old=JSON.parse(localStorage.getItem(OLD_KEY)||"null");const m=migrateV1(old);
-  if(m){s.coins=m.coins;s.unlocked=Math.min(15,1+Math.floor(m.stars/3));s.migrated=true;}}catch(e){}
- return s;
+ try{const r=localStorage.getItem(SAVE_KEY);if(r)return Object.assign(defaults(),JSON.parse(r));}catch(e){}
+ for(const k of["nopop_tiny_bakery_v2","nopop_tiny_bakery_v1"]){
+  try{const m=migrateSave(JSON.parse(localStorage.getItem(k)||"null"));
+   if(m)return Object.assign(defaults(),m,{migrated:true});}catch(e){}
+ }
+ return defaults();
 }
+let S=load();
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 const $=id=>document.getElementById(id);
+const up=id=>S.up[id]||0;
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
 function totalStars(){return Object.values(S.dayStars).reduce((a,b)=>a+b,0)}
 let AC=null;
 function beep(f,d,type){if(S.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
  const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
- g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));
+ g.gain.setValueAtTime(.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));
  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
-function jingle(notes){notes.forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle"),i*95))}
-/* menu */
+function jingle(n){n.forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle"),i*95))}
+
+/* ---------- menu / days / shop ---------- */
 function refreshMenu(){
- $("menuStats").textContent="🪙 "+S.coins+" coins • ⭐ "+totalStars()+" • Day "+S.unlocked+" unlocked"+(S.migrated?" • v1 progress carried over 🎉":"");
+ $("menuStats").textContent="🪙 "+S.coins+" coins • ⭐ "+totalStars()+" • Day "+S.unlocked+" unlocked"+(S.migrated?" • progress carried over 🎉":"");
  $("playBtn").textContent="▶ Open Bakery — Day "+Math.min(S.unlocked,15);
  $("soundBtn").textContent=S.muted?"🔇":"🔊";
 }
@@ -259,201 +230,257 @@ $("daysBtn").onclick=()=>{renderDays();show("days")};
 $("shopBtn").onclick=()=>{renderShop();show("shop")};
 $("resetBtn").onclick=()=>{if(confirm("Reset all Tiny Bakery progress?")){S=defaults();save();renderShop();refreshMenu()}};
 function renderDays(){
- const el=$("dayList");el.innerHTML="";
- for(let d=1;d<=15;d++){const cfg=dayConfig(d),st=S.dayStars[d]||0,locked=d>S.unlocked;
-  const div=document.createElement("div");div.className="card shoprow";
-  div.innerHTML="<div class='grow'><b>Day "+d+"</b> <span class='pips'>"+"★".repeat(st)+"☆".repeat(3-st)+"</span><small>Goal 🪙"+cfg.goalCoins+" • serve "+cfg.goalServe+" • recipes: "+cfg.items.map(i=>i.icon).join(" ")+"</small></div>";
-  const b=document.createElement("button");b.className="btn";b.textContent=locked?"🔒":"▶ Play";b.disabled=locked;
-  b.onclick=()=>startDay(d);div.appendChild(b);el.appendChild(div);}
+ const g=$("dayGrid");g.innerHTML="";
+ for(let d=1;d<=15;d++){const b=document.createElement("button");b.className="daybtn";
+  const st=S.dayStars[d]||0;b.innerHTML="Day "+d+"<br>"+"★".repeat(st)+"☆".repeat(3-st);
+  b.disabled=d>S.unlocked;b.onclick=()=>startDay(d);g.appendChild(b);}
 }
 function renderShop(){
- $("shopStats").textContent="🪙 "+S.coins+" coins";
- const el=$("shopList");el.innerHTML="";
- UPGRADES.forEach(u=>{const lvl=S.up[u.id]||0,maxed=lvl>=u.max,cost=maxed?null:u.cost[lvl];
-  const div=document.createElement("div");div.className="card shoprow";
-  div.innerHTML="<div style='font-size:36px'>"+u.icon+"</div><div class='grow'><b>"+u.name+"</b> <span class='pips'>"+"●".repeat(lvl)+"○".repeat(u.max-lvl)+"</span><small>"+u.desc+"</small></div>";
-  const b=document.createElement("button");b.className="btn";
-  b.textContent=maxed?"Owned ✓":"🪙 "+cost;b.disabled=maxed||S.coins<cost;
-  b.onclick=()=>{S.coins-=cost;S.up[u.id]=lvl+1;save();jingle([660,880,1100]);renderShop();refreshMenu()};
-  div.appendChild(b);el.appendChild(div);});
+ $("shopCoins").textContent="🪙 "+S.coins+" coins";
+ const list=$("shopList");list.innerHTML="";
+ for(const u of UPGRADES){const lvl=up(u.id),div=document.createElement("div");div.className="shopitem";
+  div.innerHTML="<span style='font-size:30px'>"+u.icon+"</span><span>"+u.name+" "+"●".repeat(lvl)+"○".repeat(u.max-lvl)+"<br><small>"+u.desc+"</small></span>";
+  const b=document.createElement("button");
+  if(lvl>=u.max){b.textContent="MAX";b.disabled=true;}
+  else{b.textContent="🪙 "+u.cost[lvl];b.disabled=S.coins<u.cost[lvl];
+   b.onclick=()=>{S.coins-=u.cost[lvl];S.up[u.id]=lvl+1;save();jingle([660,880]);renderShop();refreshMenu();};}
+  div.appendChild(b);list.appendChild(div);}
 }
-/* game state */
-let G=null,tickTimer=null,spawnTimer=null,needleAnim=null;
-function maxQueue(){return 3+(S.up.counter?1:0)}
-function patienceBonus(){return 1+(S.up.comfy||0)*.18+(S.up.bunting?.08:0)+(S.up.plants?.08:0)+(S.up.lights?.08:0)}
-function perfectWidth(){return 13+(S.up.oven||0)*4}
-function startDay(day){
- const cfg=dayConfig(day);
- G={day,cfg,timeLeft:cfg.length,elapsed:0,customers:[],sel:null,step:0,phase:"build",
-   baked:null,combo:0,bestCombo:0,earned:0,served:0,perfects:0,lost:0,rush:false,paused:false,over:false,nextId:1};
- show("game");$("endOv").classList.remove("on");$("pauseOv").classList.remove("on");
- $("decor").textContent=[S.up.bunting?"🎏🎏🎏":"",S.up.plants?"🪴":"",S.up.lights?"✨💡✨":""].join(" ");
- buildIngs();spawn();spawn();
- clearInterval(tickTimer);tickTimer=setInterval(tick,250);
- scheduleSpawn();render();
- $("hint").textContent=S.seenHow?"Tap a customer, then tap the recipe ingredients!":"👆 Tap a customer, then tap ingredients in order!";
- S.seenHow=true;save();
+$("playBtn").onclick=()=>startDay(Math.min(S.unlocked,15));
+
+/* ---------- game ---------- */
+const FACES=["😊","😄","🥰","😎","🤩","😋","🧑","👧","👦","👩","👨","👵","👴"];
+const COLOURS=["#e4572e","#2a9d8f","#457b9d","#9d4edd","#e9c46a","#ef476f","#06d6a0","#f4845f"];
+const TABLE_SPOTS=[{x:30,y:52},{x:52,y:46},{x:74,y:52},{x:41,y:72},{x:64,y:72},{x:86,y:70}];
+let G=null,raf=null,lastT=0;
+function startDay(d){
+ const cfg=dayConfig(d);
+ G={cfg,t:cfg.seconds,earned:0,served:0,lost:0,combo:0,bestCombo:0,spawnIn:0.6,
+  customers:[],nextId:1,tray:[],cooking:{oven:null,drinks:null,counter:null},
+  tables:TABLE_SPOTS.slice(0,4+up("table")).map((s,i)=>({i,x:s.x,y:s.y,state:"free",cust:null,coins:0})),
+  chef:{x:50,y:80,tx:50,ty:80},paused:false,over:false,queueN:0};
+ show("game");$("overlay").classList.remove("on");
+ buildScene();buildStations();updateHUD();
+ setHint("Tap a customer at the door to seat them 👆");
+ lastT=performance.now();
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
-function scheduleSpawn(){clearTimeout(spawnTimer);if(!G||G.over)return;
- spawnTimer=setTimeout(()=>{if(G&&!G.paused&&!G.over){spawn();render()}scheduleSpawn()},
-  G.cfg.spawnMs*(G.rush?.55:1)*(0.8+Math.random()*.5));}
-function spawn(){
- if(!G||G.customers.length>=maxQueue())return;
- const o=makeOrder(Math.random,G.day);
- G.customers.push({id:G.nextId++,face:o.face,item:o.item,recipe:o.recipe,extra:o.extra,
-  patience:G.cfg.patience*patienceBonus()*(0.9+Math.random()*.25),maxPat:0});
- const c=G.customers[G.customers.length-1];c.maxPat=c.patience;
- if(!G.sel)select(c.id,true);
+function buildScene(){
+ const sc=$("scene");sc.innerHTML="";
+ for(const t of G.tables){
+  const el=document.createElement("div");el.className="table";el.id="table"+t.i;
+  el.style.left=(t.x-7.5)+"%";el.style.top=(t.y-10)+"%";
+  el.innerHTML="<div class='top'></div><div class='cloth'></div><div class='state'></div>";
+  const b=document.createElement("button");b.onclick=()=>tapTable(t);el.appendChild(b);
+  sc.appendChild(el);
+ }
+ const chef=document.createElement("div");chef.id="chef";
+ chef.innerHTML="<div class='hat'>👨‍🍳</div><div class='head'>😄</div><div class='body'></div><div class='legs'><i></i><i></i></div>";
+ sc.appendChild(chef);
 }
-function select(id,silent){
- const c=G.customers.find(x=>x.id===id);if(!c)return;
- if(G.sel!==id){G.sel=id;G.step=0;G.phase="build";G.baked=null}
- if(!silent)beep(520,.07);
- render();
+function buildStations(){
+ const st=$("stations");st.innerHTML="";
+ for(const key of Object.keys(ITEMS)){
+  const it=ITEMS[key];if(it.day>G.cfg.day)continue;
+  const b=document.createElement("button");b.className="station";b.id="st-"+key;
+  b.innerHTML="<span class='ic'>"+it.icon+"</span>"+it.name+"<div class='prog'></div>";
+  b.onclick=()=>tapStation(key);st.appendChild(b);
+ }
 }
-function buildIngs(){
- const el=$("ings");el.innerHTML="";
- Object.keys(INGS).forEach(k=>{const b=document.createElement("button");b.className="ing";b.id="ing-"+k;
-  b.innerHTML=INGS[k][0]+"<small>"+INGS[k][1]+"</small>";b.onclick=()=>tapIng(k,b);el.appendChild(b);});
+function setHint(t){$("hint").textContent=t}
+function chefTo(x,y){G.chef.tx=x;G.chef.ty=y}
+function spawnCustomer(){
+ const c={id:G.nextId++,face:FACES[Math.floor(Math.random()*FACES.length)],
+  colour:COLOURS[Math.floor(Math.random()*COLOURS.length)],
+  state:"entering",x:6,y:64,tx:14,ty:64,table:null,order:null,
+  patience:1,patienceMax:G.cfg.patience*(1+0.18*up("comfy")),waitT:0,eatT:0,thinkT:0};
+ G.customers.push(c);
+ const el=document.createElement("div");el.className="cust walk";el.id="cust"+c.id;
+ el.innerHTML="<div class='hearts'></div><div class='bubble' style='display:none'></div>"+
+  "<div class='head'>"+c.face+"</div><div class='body' style='background:"+c.colour+"'></div>"+
+  "<div class='legs'><i></i><i></i></div>";
+ const b=document.createElement("button");b.onclick=()=>tapCustomer(c);el.appendChild(b);
+ $("scene").appendChild(el);c.el=el;
+ beep(520,.09,"triangle");
 }
-function cur(){return G.customers.find(c=>c.id===G.sel)}
-function tapIng(k,btn){
- if(!G||G.paused||G.over||G.phase!=="build")return;
- const c=cur();if(!c){$("hint").textContent="Tap a customer first! 👆";return}
- if(c.recipe[G.step]===k){G.step++;beep(500+G.step*90,.09,"triangle");
-  const p=$("preview");p.classList.remove("bounce");void p.offsetWidth;p.classList.add("bounce");
-  if(G.step>=c.recipe.length){$("hint").textContent="Recipe done! Press 🔥 BAKE!";jingle([700,900])}
-  else $("hint").textContent="Nice! Next: "+INGS[c.recipe[G.step]][0]+" "+INGS[c.recipe[G.step]][1];
- }else{btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake");
-  beep(180,.15,"square");G.combo=0;$("hint").textContent="Oops! Recipe needs "+INGS[c.recipe[G.step]][0]+" next.";}
- render();
+function queueSpot(c){
+ const q=G.customers.filter(x=>x.state==="queue"||x.state==="entering");
+ const i=Math.max(0,q.indexOf(c));
+ return{x:14,y:52+i*13};
 }
-$("bakeBtn").onclick=()=>{
- if(G&&G.phase==="baking"){stopBake();return}
- if(!G||G.phase!=="build")return;const c=cur();if(!c||G.step<c.recipe.length)return;
- G.phase="baking";G.needle=0;G.center=58+Math.random()*24;
- $("ovenWrap").classList.add("on");
- const z=$("perfectZone");z.style.left=(G.center-perfectWidth()/2)+"%";z.style.width=perfectWidth()+"%";
- $("bakeBtn").textContent="✋ STOP!";
- $("hint").textContent="Stop the needle in the white zone!";
- beep(330,.2,"sawtooth");
- const t0=performance.now(),dur=Math.max(1050,1750-G.day*45);
- const stepFn=now=>{if(!G||G.phase!=="baking")return;
-   if(G.paused){requestAnimationFrame(stepFn);return}
-   G.needle=Math.min(100,(now-t0)/dur*100);
-   $("needle").style.left="calc("+G.needle+"% - 3px)";
-   if(G.needle>=100){stopBake();return}
-   needleAnim=requestAnimationFrame(stepFn);};
- needleAnim=requestAnimationFrame(stepFn);render();
-};
-function stopBake(){
- if(!G||G.phase!=="baking")return;
- cancelAnimationFrame(needleAnim);
- const q=qualityFor(G.needle,G.center,perfectWidth());
- G.baked=q;G.phase="serve";
- if(q.perfect){G.combo++;G.perfects++;jingle([880,1100,1320])}
- else{G.combo=0;beep(q.burnt?140:420,.2)}
- G.bestCombo=Math.max(G.bestCombo,G.combo);
- $("hint").textContent=q.label+" Now tap 🍽 Serve!";
- render();
-}
-function serve(){
- if(!G||G.phase!=="serve")return;const c=cur();if(!c)return;
- const pay=payout(c.item,G.baked,c.patience/c.maxPat,G.combo,G.rush,(S.up.tips||0)*.25);
- G.earned+=pay.total;G.served++;
- jingle([990,1240]);
- flyCoins(c.id,pay.total);
- G.customers=G.customers.filter(x=>x.id!==c.id);
- G.sel=null;G.step=0;G.phase="build";G.baked=null;
- $("ovenWrap").classList.remove("on");$("bakeBtn").textContent="🔥 BAKE";
- if(G.customers.length)select(G.customers[0].id,true);else spawn();
- $("hint").textContent="+"+pay.total+" 🪙 (tip "+pay.tip+")"+(G.combo>1?" Combo x"+G.combo+"! 🔥":"");
- render();
-}
-$("serveBtn").onclick=serve;
-function flyCoins(id,amt){
- const el=document.querySelector("[data-cust='"+id+"']");if(!el)return;
- const r=el.getBoundingClientRect(),d=document.createElement("div");
- d.className="coinfly";d.textContent="🪙+"+amt;d.style.left=r.left+"px";d.style.top=r.top+"px";
- document.body.appendChild(d);
- requestAnimationFrame(()=>{d.style.left="18px";d.style.top="14px";d.style.opacity="0"});
- setTimeout(()=>d.remove(),750);
-}
-function tick(){
+function tapCustomer(c){
  if(!G||G.paused||G.over)return;
- G.elapsed+=.25;G.timeLeft-=.25;
- const wasRush=G.rush;
- G.rush=G.cfg.rushAt.some(t=>G.elapsed>=t&&G.elapsed<t+G.cfg.rushLen);
- if(G.rush&&!wasRush){$("rushBanner").classList.add("show");jingle([660,660,990]);scheduleSpawn()}
- if(!G.rush&&wasRush)$("rushBanner").classList.remove("show");
- let changed=false;
- G.customers.slice().forEach(c=>{c.patience-=.25;
-  if(c.patience<=0){G.lost++;G.combo=0;changed=true;
-   G.customers=G.customers.filter(x=>x.id!==c.id);
-   if(G.sel===c.id){G.sel=null;G.step=0;G.phase="build";G.baked=null;
-    $("ovenWrap").classList.remove("on");$("bakeBtn").textContent="🔥 BAKE";
-    if(G.customers.length)select(G.customers[0].id,true);}
-   $("hint").textContent="A customer left! 😢 Keep the queue moving.";beep(200,.25,"square");}});
- if(G.timeLeft<=0){endDay();return}
+ chefTo(c.x,Math.min(84,c.y+9));
+ if(c.state==="queue"){
+  const t=G.tables.find(t=>t.state==="free");
+  if(!t){setHint("No free table — clear a messy table first! 🧽");beep(180,.15,"square");return;}
+  t.state="reserved";t.cust=c;c.table=t;c.state="toTable";c.tx=t.x-6;c.ty=t.y+4;
+  c.el.classList.add("walk");beep(660,.1);setHint("Seated! Wait for the ❗ then tap to take the order");
+ }else if(c.state==="wantOrder"){
+  c.order=makeOrder(G.cfg,Math.random);c.state="ordered";c.waitT=0;
+  beep(880,.12);jingle([784,988]);
+  setHint("Order: "+c.order.map(k=>ITEMS[k].icon).join(" ")+" — tap the stations below 👇");
+ }else if(c.state==="ordered"){
+  if(trayCanServe(G.tray,c.order)){
+   for(const k of c.order)G.tray.splice(G.tray.indexOf(k),1);
+   G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);
+   const pay=payout(c.order,c.patience,G.combo,up("tips"));
+   c.pay=pay.total;c.state="eating";c.eatT=3.2;c.face="😋";
+   c.el.querySelector(".head").textContent="😋";
+   jingle([659,784,1047]);setHint("Served! Combo ×"+G.combo+" 🔥");
+   updateTray();
+  }else{beep(180,.15,"square");setHint("Tray needs: "+c.order.map(k=>ITEMS[k].icon).join(" "));}
+ }
+}
+function tapTable(t){
+ if(!G||G.paused||G.over)return;
+ chefTo(t.x,Math.min(84,t.y+11));
+ if(t.state==="coins"){
+  G.earned+=t.coins;S.coins+=t.coins;save();
+  setHint("🪙 +"+t.coins+" collected! Tap the table to clear it");
+  jingle([1047,1319]);t.coins=0;t.state="dirty";refreshTable(t);updateHUD();
+ }else if(t.state==="dirty"){
+  t.state="free";t.cust=null;beep(440,.1);refreshTable(t);
+  setHint("Table clean ✨ Seat the next customer!");
+ }
+}
+function tapStation(key){
+ if(!G||G.paused||G.over)return;
+ const it=ITEMS[key],slot=G.cooking[it.station];
+ const trayMax=3+up("tray");
+ if(slot){setHint(STATIONS[it.station].icon+" "+STATIONS[it.station].name+" is busy…");beep(220,.12,"square");return;}
+ if(G.tray.length+Object.values(G.cooking).filter(Boolean).length>=trayMax){
+  setHint("Tray is full! Serve someone first 🍽");beep(180,.15,"square");return;}
+ G.cooking[it.station]={key,t:it.cook*(1-0.14*up("oven")),total:it.cook*(1-0.14*up("oven"))};
+ chefTo(20+Object.keys(STATIONS).indexOf(it.station)*30,86);
+ beep(392,.1,"triangle");
+}
+function refreshTable(t){
+ const el=$("table"+t.i);if(!el)return;
+ el.classList.toggle("dirty",t.state==="dirty");
+ el.querySelector(".state").textContent=t.state==="coins"?"🪙":t.state==="dirty"?"🍽️💨":"";
+}
+function updateTray(){
+ $("tray").textContent=G.tray.length?"🍽 "+G.tray.map(k=>ITEMS[k].icon).join(" "):"🍽 tray empty";
+}
+function updateHUD(){
+ const c=G.cfg;
+ $("hud").innerHTML="📅 Day "+c.day+" &nbsp;⏰ "+Math.max(0,Math.ceil(G.t))+"s<br>"+
+  "🪙 "+G.earned+" / "+c.goal+" &nbsp;😋 "+G.served+"/"+c.serveGoal+
+  (G.combo>1?" &nbsp;🔥×"+G.combo:"")+
+  "<div class='bar'><i style='width:"+Math.min(100,G.earned/c.goal*100)+"%'></i></div>";
+}
+function hearts(p){const n=Math.max(0,Math.ceil(p*5));return "❤️".repeat(n)+"🖤".repeat(5-n)}
+function loop(now){
+ if(!G)return;
+ const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+ if(!G.paused&&!G.over)tick(dt);
  render();
+ if(!G.over)raf=requestAnimationFrame(loop);
+}
+function moveToward(o,tx,ty,speed,dt){
+ const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);
+ if(d<0.4){o.x=tx;o.y=ty;return true;}
+ const step=speed*dt;o.x+=dx/d*Math.min(step,d);o.y+=dy/d*Math.min(step,d);return false;
+}
+function tick(dt){
+ G.t-=dt;
+ G.spawnIn-=dt;
+ const active=G.customers.filter(c=>c.state!=="leaving").length;
+ if(G.spawnIn<=0&&active<G.tables.length+3){spawnCustomer();G.spawnIn=G.cfg.spawnEvery*(0.75+Math.random()*0.5);}
+ else if(G.spawnIn<=0)G.spawnIn=1.5;
+ for(const st of Object.keys(G.cooking)){
+  const slot=G.cooking[st];if(!slot)continue;
+  slot.t-=dt;
+  if(slot.t<=0){G.tray.push(slot.key);G.cooking[st]=null;beep(1175,.14,"triangle");
+   setHint(ITEMS[slot.key].icon+" ready on your tray — tap the customer to serve!");updateTray();}
+ }
+ for(const c of G.customers){
+  if(c.state==="entering"){const q=queueSpot(c);if(moveToward(c,q.x,q.y,16,dt)){c.state="queue";c.el.classList.remove("walk");}}
+  else if(c.state==="queue"){const q=queueSpot(c);moveToward(c,q.x,q.y,10,dt);drain(c,dt,0.55);}
+  else if(c.state==="toTable"){if(moveToward(c,c.tx,c.ty,17,dt)){c.state="thinking";c.thinkT=1.6;c.el.classList.remove("walk");}}
+  else if(c.state==="thinking"){c.thinkT-=dt;if(c.thinkT<=0)c.state="wantOrder";drain(c,dt,0.7);}
+  else if(c.state==="wantOrder"||c.state==="ordered")drain(c,dt,1);
+  else if(c.state==="eating"){c.eatT-=dt;
+   if(c.eatT<=0){const t=c.table;G.served++;t.state="coins";t.coins=c.pay||10;refreshTable(t);
+    c.state="leaving";c.el.classList.add("walk");setHint("Tap the 🪙 coins on the table to collect!");updateHUD();}}
+  else if(c.state==="leaving"){if(moveToward(c,4,64,18,dt)){c.state="gone";c.el.remove();}}
+ }
+ G.customers=G.customers.filter(c=>c.state!=="gone");
+ moveToward(G.chef,G.chef.tx,G.chef.ty,34+7*up("shoes"),dt);
+ updateHUD();
+ if(G.t<=0)endDay();
+}
+function drain(c,dt,rate){
+ c.patience-=dt*rate/c.patienceMax;
+ if(c.patience<=0&&c.state!=="leaving"){
+  c.patience=0;G.lost++;G.combo=0;
+  if(c.table){c.table.state="free";c.table.cust=null;refreshTable(c.table);c.table=null;}
+  c.state="leaving";c.el.classList.add("walk");
+  c.el.querySelector(".head").textContent="😠";
+  beep(196,.25,"sawtooth");setHint("😠 A customer walked out! Combo reset");
+ }
+}
+function render(){
+ const W=$("game").clientWidth,H=$("game").clientHeight;
+ for(const c of G.customers){
+  c.el.style.left=(c.x/100*W)+"px";c.el.style.top=(c.y/100*H)+"px";
+  c.el.style.zIndex=10+Math.round(c.y);
+  const bub=c.el.querySelector(".bubble"),hrt=c.el.querySelector(".hearts");
+  hrt.textContent=(c.state==="eating"||c.state==="leaving")?"":hearts(c.patience);
+  if(c.state==="wantOrder"){bub.style.display="block";bub.textContent="❗";}
+  else if(c.state==="ordered"){bub.style.display="block";
+   const trayCopy=G.tray.slice();
+   bub.innerHTML=c.order.map(k=>{const i=trayCopy.indexOf(k);
+    if(i>=0){trayCopy.splice(i,1);return "<span class='done'>"+ITEMS[k].icon+"</span>";}
+    return ITEMS[k].icon;}).join(" ");}
+  else if(c.state==="eating"){bub.style.display="block";bub.textContent="😋";}
+  else bub.style.display="none";
+ }
+ const chef=$("chef");
+ if(chef){chef.style.left=(G.chef.x/100*W)+"px";chef.style.top=(G.chef.y/100*H)+"px";
+  chef.classList.toggle("walk",Math.hypot(G.chef.tx-G.chef.x,G.chef.ty-G.chef.y)>0.6);}
+ for(const key of Object.keys(ITEMS)){
+  const b=$("st-"+key);if(!b)continue;
+  const slot=G.cooking[ITEMS[key].station];
+  const mine=slot&&slot.key===key;
+  b.querySelector(".prog").style.width=mine?(100-slot.t/slot.total*100)+"%":"0%";
+  b.classList.toggle("ready",!!mine&&slot.t<0.4);
+  b.style.opacity=slot&&!mine?0.55:1;
+ }
 }
 function endDay(){
- G.over=true;clearInterval(tickTimer);clearTimeout(spawnTimer);cancelAnimationFrame(needleAnim);
- $("rushBanner").classList.remove("show");
- const st=starsFor(G.earned,G.cfg.goalCoins,G.served,G.cfg.goalServe);
- S.coins+=G.earned;
- if(st>(S.dayStars[G.day]||0))S.dayStars[G.day]=st;
- if(st>=1&&G.day>=S.unlocked&&S.unlocked<15)S.unlocked=G.day+1;
- save();jingle(st? [660,880,1100,1320]:[440,380]);
- const newItem=ITEMS.find(i=>i.day===G.day+1);
- $("endSheet").innerHTML="<h2>"+(st?"🎉 Day "+G.day+" complete!":"🌙 Day "+G.day+" over")+"</h2>"+
-  "<div class='stars'>"+"★".repeat(st)+"☆".repeat(3-st)+"</div>"+
-  "<div class='row'><span>🪙 Earned</span><span>"+G.earned+" / "+G.cfg.goalCoins+"</span></div>"+
-  "<div class='row'><span>🍽 Served</span><span>"+G.served+" / "+G.cfg.goalServe+"</span></div>"+
-  "<div class='row'><span>⭐ Perfect bakes</span><span>"+G.perfects+"</span></div>"+
-  "<div class='row'><span>🔥 Best combo</span><span>x"+G.bestCombo+"</span></div>"+
-  "<div class='row'><span>😢 Left unhappy</span><span>"+G.lost+"</span></div>"+
-  (st&&newItem?"<div>🆕 New recipe tomorrow: "+newItem.icon+" <b>"+newItem.name+"</b></div>":"")+
-  (st===0?"<div>Earn 🪙"+Math.ceil(G.cfg.goalCoins*.6)+" for your first ★ — try again!</div>":"")+
-  "<button class='bigbtn' id='nextBtn'>"+(st&&G.day<15?"▶ Day "+(G.day+1):"↻ Play again")+"</button>"+
-  "<button class='btn' id='shopBtn2'>🛠 Upgrades (🪙"+S.coins+")</button>"+
-  "<button class='btn' id='menuBtn2'>🏠 Menu</button>";
- $("endOv").classList.add("on");
- $("nextBtn").onclick=()=>startDay(st&&G.day<15?G.day+1:G.day);
- $("shopBtn2").onclick=()=>{renderShop();show("shop")};
- $("menuBtn2").onclick=()=>{refreshMenu();show("menu")};
+ G.over=true;
+ const c=G.cfg,stars=starsFor(G.earned,c.goal,G.served,c.serveGoal);
+ if(stars>(S.dayStars[c.day]||0))S.dayStars[c.day]=stars;
+ if(stars>0&&c.day>=S.unlocked)S.unlocked=Math.min(15,c.day+1);
+ save();
+ const card=$("overlayCard");
+ card.innerHTML="<h2>"+(stars>0?"🎉 Day "+c.day+" complete!":"🌙 Day "+c.day+" over")+"</h2>"+
+  "<div class='stars'>"+"★".repeat(stars)+"☆".repeat(3-stars)+"</div>"+
+  "<p>🪙 "+G.earned+" earned (goal "+c.goal+")<br>😋 "+G.served+" served • 😠 "+G.lost+" walked out<br>🔥 Best combo ×"+G.bestCombo+"</p>"+
+  "<div class='row'>"+(stars>0&&c.day<15?"<button class='big' id='nextBtn'>▶ Day "+(c.day+1)+"</button>":"")+
+  "<button class='big' id='retryBtn'>↻ Replay</button>"+
+  "<button class='ghost' style='color:#5a3413;border-color:#a06a3b' id='menuBtn'>Menu</button></div>";
+ $("overlay").classList.add("on");
+ if(stars>0)jingle([523,659,784,1047]);
+ const nb=$("nextBtn");if(nb)nb.onclick=()=>startDay(c.day+1);
+ $("retryBtn").onclick=()=>startDay(c.day);
+ $("menuBtn").onclick=()=>{refreshMenu();show("menu")};
 }
-$("pauseBtn").onclick=()=>{if(G){G.paused=true;$("pauseOv").classList.add("on")}};
-$("resumeBtn").onclick=()=>{G.paused=false;$("pauseOv").classList.remove("on")};
-$("quitBtn").onclick=()=>{G.over=true;clearInterval(tickTimer);clearTimeout(spawnTimer);refreshMenu();show("menu")};
-$("playBtn").onclick=()=>startDay(Math.min(S.unlocked,15));
-function render(){
- if(!G)return;
- const t=Math.max(0,Math.ceil(G.timeLeft));
- $("hud").innerHTML="📅 Day "+G.day+" • ⏱ "+t+"s<br>🪙 "+G.earned+"/"+G.cfg.goalCoins+
-  " • 🍽 "+G.served+"/"+G.cfg.goalServe+(G.combo>1?"<br><span class='combo'>🔥 Combo x"+G.combo+"</span>":"")+
-  (G.rush?"<br><span class='combo'>⚡ RUSH x2 tips</span>":"");
- const q=$("queue");q.innerHTML="";
- G.customers.forEach(c=>{const d=document.createElement("button");
-  d.className="cust"+(c.id===G.sel?" sel":"")+(c.id===G.sel&&G.phase==="serve"?" ready":"")+(c.patience/c.maxPat<.3?" angry":"");
-  d.dataset.cust=c.id;
-  d.innerHTML="<div class='face'>"+c.face+"</div><div class='want'>"+c.item.icon+"</div>"+
-   "<div class='wname'>"+c.item.name+"</div><div class='extra'>"+(c.extra?"extra "+INGS[c.extra][0]:"")+"</div>"+
-   "<div class='patbar'><i style='width:"+Math.max(0,c.patience/c.maxPat*100)+"%'></i></div>";
-  d.onclick=()=>{if(c.id===G.sel&&G.phase==="serve")serve();else if(G.phase==="build")select(c.id)};
-  q.appendChild(d);});
- if(!G.customers.length)q.innerHTML="<div style='color:#7a3c14;font-weight:800;padding-top:40px'>Waiting for customers… 🔔</div>";
- const c=cur(),rec=$("recipe");rec.innerHTML="";
- if(c)c.recipe.forEach((k,i)=>{const s=document.createElement("span");
-  s.className="chip"+(i<G.step?" done":i===G.step&&G.phase==="build"?" next":"");
-  s.textContent=INGS[k][0];rec.appendChild(s);});
- $("preview").innerHTML=c?("<span class='item'>"+c.item.icon+"</span> "+c.item.name+
-   (G.phase==="serve"?" — "+G.baked.label:G.phase==="baking"?" — in the oven… 🔥":" — "+G.step+"/"+c.recipe.length+" ingredients")):"";
- $("ings").style.display=G.phase==="build"?"grid":"none";
- $("ovenWrap").classList.toggle("on",G.phase==="baking"||G.phase==="serve");
- $("bakeBtn").disabled=!(c&&(G.phase==="baking"||(G.phase==="build"&&G.step>=c.recipe.length)));
- $("serveBtn").disabled=G.phase!=="serve";
-}
-document.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+$("pauseBtn").onclick=()=>{
+ if(!G||G.over)return;G.paused=!G.paused;
+ $("pauseBtn").textContent=G.paused?"▶":"⏸";
+ if(G.paused){const card=$("overlayCard");
+  card.innerHTML="<h2>⏸ Paused</h2><p>Day "+G.cfg.day+" • 🪙 "+G.earned+" / "+G.cfg.goal+"</p>"+
+   "<div class='row'><button class='big' id='resumeBtn'>▶ Resume</button>"+
+   "<button class='ghost' style='color:#5a3413;border-color:#a06a3b' id='quitBtn'>Quit to menu</button></div>";
+  $("overlay").classList.add("on");
+  $("resumeBtn").onclick=()=>$("pauseBtn").click();
+  $("quitBtn").onclick=()=>{G.over=true;$("overlay").classList.remove("on");refreshMenu();show("menu")};
+ }else $("overlay").classList.remove("on");
+};
+$("muteBtn").onclick=()=>{S.muted=!S.muted;save();$("muteBtn").textContent=S.muted?"🔇":"🔊"};
+document.addEventListener("touchmove",e=>{if(e.target.closest("#game"))e.preventDefault()},{passive:false});
 refreshMenu();
 </script></body></html>
